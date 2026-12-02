@@ -2,17 +2,22 @@
 
 Research compendium for a Bayesian single-trial ERP study of third-language morphosyntactic
 transfer. Norwegian–English bilinguals learned Mini-English or Mini-Norwegian over four EEG
-sessions, from first exposure to post-consolidation retention, and three grammatical
+sessions, from the first post-training session to a post-consolidation retention test, and
+three grammatical
 properties were tracked throughout: subject–verb gender agreement, differential object
 marking, and verb–object number agreement.
 
 The rendered manuscript is [`paper_1_transfer/paper_1_morphosyntax.pdf`](paper_1_transfer/paper_1_morphosyntax.pdf).
 The study was preregistered at <https://osf.io/tjr54>.
 
-**You can reproduce every number, table and figure in the paper from this repository
+**You can reproduce every number, table and figure in the Results from this repository
 alone.** The machine-written summary tables the manuscript reads are committed under
-`paper_1_transfer/results/`, and no statistic is transcribed by hand: the manuscript
-computes each one at render time from those files. Re-fitting the models from raw EEG is a
+`paper_1_transfer/results/`, and every statistic in the Results is computed at render time
+from those files. A few values in the Method and the appendices describe checks made on the
+raw recordings (the correlation of a trial's cluster rows and the narrowing of intervals it
+caused, the Session 2 re-reference, the reconstruction of the misfiltered exports and the
+recovered Session 2 record). They are typed into the manuscript, because no committed table
+holds them. Re-fitting the models from raw EEG is a
 separate, much heavier job that needs a cluster and the raw recordings; see *Re-fitting the
 models* below.
 

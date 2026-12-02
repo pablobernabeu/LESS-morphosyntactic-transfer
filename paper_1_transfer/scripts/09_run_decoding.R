@@ -8,7 +8,7 @@
 #       Per-time-point Grammatical-vs-Ungrammatical decoding AUC with a permutation
 #       chance distribution and cluster-based permutation significance, computed with
 #       leave-one-participant-out (LOPO) cross-validation. Also the session-resolved
-#       and language-resolved variants (the multivariate transfer test).
+#       and language-resolved variants.
 #   <property>_decoding_generalization.csv
 #       Cross-language generalisation (train Mini-Norwegian -> test Mini-English and
 #       vice versa).
@@ -789,7 +789,8 @@ LES_DECODE_CONFIRMATORY <- "overall"
 # other arm's files survive (a bare `_tc_ckpt_<property>_*` also matches the robustness
 # arm's `_tc_ckpt_<property>_exclreproc_*`):
 #   data_derived/_tc_ckpt_<property><tag>_overall.rds, ..._session_*.rds
-#   data_derived/_tc_part_<property><tag>_overall.rds, ..._session_*.rds
+#   data_derived/_tc_part_<property><tag>_overall.rds (only the overall block writes a
+#   within-block partial, and the session blocks are banked whole)
 # where <tag> is empty for the primary analysis and _exclreproc for the robustness arm.
 #' Fingerprint that keys a property's block checkpoints and partials.
 #' @param d the list returned by .les_complete_trials().
@@ -913,8 +914,8 @@ run_timecourse <- function(property) {
   }
 
   # (a) Session-resolved: decode within each session separately (attrition permitting)
-  #     to test whether decoding grows across Sessions 2, 3, 4 and 6, so that the
-  #     accuracy trajectory serves as a multivariate index of learning.
+  #     to describe decoding within each session. No contrast across sessions is
+  #     computed here.
   #     The floor of 20 trials is a pragmatic minimum rather than a derived one. It is
   #     set above what the fold guards below strictly need (>= 3 participants, and a
   #     balanced training set of >= 4 rows from >= 2 participants carrying both classes),
@@ -935,9 +936,9 @@ run_timecourse <- function(property) {
     out[[paste0("session_", s)]] <- tc
   }
 
-  # (a', transfer) Session x language: decode within each session x language cell, so
-  #     that the language contrast in the session slope tests whether the growth differs
-  #     by language. That contrast is the multivariate transfer test. The same 20-trial
+  # (a', transfer) Session x language: decode within each session x language cell, to
+  #     describe decoding within each cell. No contrast across cells is computed here.
+  #     The same 20-trial
   #     and 3-participant floors apply, but a cell that fails them is dropped silently
   #     here, because a property is not presented before its own training session and so
   #     several of these cells are empty by design rather than by attrition.

@@ -484,17 +484,16 @@ collect_retention <- function() {
 # --- (6) Language modulation at a property's FIRST session ---------------------
 #' Grammaticality x language contrast at each accuracy model's first session
 #'
-#' With session z-scored, the grammaticality x language coefficient is the source-language
-#' advantage at the AVERAGE session and the three-way term is its growth. Whether the
-#' advantage was already present when the property was first probed is the quantity that
-#' separates transfer present from first exposure (as wholesale projection predicts) from an
-#' advantage that only accrues with exposure -- and it is a linear combination of draws, not
-#' a new model:
-#'     advantage(first session) = b_gl + z_first * b_gsl ,
-#' z_first being the z-score of the property's earliest measured session. The coefficients
-#' are found by their components (.les_draw_term()), so a formula that orders them
-#' differently cannot drop a row silently. Computed for every accuracy fit (the behavioural
-#' advantage is where the adjudication rests).
+#' With session z-scored, the grammaticality x language coefficient is the between-language
+#' difference in response bias at the AVERAGE session, and the three-way term is its change
+#' across sessions. Its value at the property's first measured session is a linear
+#' combination of draws, not a new model:
+#'     difference(first session) = b_gl + z_first * b_gsl ,
+#' z_first being the z-score of the property's earliest measured session. It indexes
+#' response bias, not discrimination (see 04_fit_brms_accuracy.R), so on its own it does
+#' not separate transfer accounts. The coefficients are found by their components
+#' (.les_draw_term()), so a formula that orders them differently cannot drop a row
+#' silently. Computed for every accuracy fit.
 #' @return A data frame with columns model, contrast ("gram_x_language_at_first_session"),
 #'   median, ci_low, ci_high and pd, or NULL, invisibly. Writes
 #'   results/_first_session_language_advantage.csv when there is at least one row.

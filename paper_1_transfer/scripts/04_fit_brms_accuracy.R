@@ -45,15 +45,16 @@
 # The logs say otherwise. The judgement trials are the ERP trials, and every log row carries
 # the trial's sentence trigger, the code the EEG records as the sentence marker. Language x
 # trigger is therefore the ERP's item_id (step 01), and the trigger codes of the modelled
-# trials are the same 144 per language as the ERP's. Counted on ARC over the 33,022 modelled
-# trials, each property has 288 such items, every one presented in every session of its
-# property and under both grammaticality levels, recurring across 23-31 participants
-# (median 27) for gender agreement, 17-27 (22) for differential object marking and 10-20
-# (16) for verb-object number agreement, with 13-62 trials per item. A trigger is a sentence
-# frame: its lexical filling varies with the counterbalancing list and the session (6, 2-4
-# and 2 distinct sentences per trigger), and no logged sentence is presented in both
-# grammaticality versions, so the sentence text, which recurs across 3-17 participants, is
-# nested within grammaticality and the frame is the unit that crosses it.
+# trials are the same 144 per language as the ERP's. Counted over the 41,181 modelled trials
+# (results/_accuracy_item_inventory.csv), each property has 288 such items, every one
+# presented under both grammaticality levels, recurring across 27-31 participants (median
+# 29) for gender agreement, 22-28 (24) for differential object marking and 17-20 (18) for
+# verb-object number agreement, with 26-71 trials per item. A trigger is a sentence frame:
+# its lexical filling varies with the counterbalancing list and the session (6, 2-4 and 2
+# distinct sentences per trigger, counted on ARC over the 33,022 trials of the earlier
+# reaction-time-screened sample), and no logged sentence is presented in both
+# grammaticality versions, so the sentence text, which recurred across 3-17 participants in
+# that sample, is nested within grammaticality and the frame is the unit that crosses it.
 #
 # Omitting that factor does not move its variance into a residual; a Bernoulli model has
 # none. The trials of one item are treated as independent, so the interval of any term

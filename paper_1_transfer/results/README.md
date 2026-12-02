@@ -1,7 +1,9 @@
 # `paper_1_transfer/results` — what the manuscript reads
 
-Every number in Paper 1 comes from a file in this folder. Nothing here is written by hand,
-nothing is edited by hand, and no statistic is transcribed into the `.qmd`. The manuscript
+Every number in the Results of Paper 1 comes from a file in this folder. Nothing here is
+written by hand, nothing is edited by hand, and no Results statistic is transcribed into the
+`.qmd`. A few values in the Method and the appendices that describe checks on the raw
+recordings are typed, because no file here holds them. The manuscript
 reads these files through inline R, so re-rendering is what updates the reported values.
 If a number in the paper looks wrong, the file is where to look, and the script that wrote
 the file is where to fix it.

@@ -44,8 +44,8 @@ invisible(suppressMessages(knitr::purl(here::here("paper_1_transfer", "paper_1_m
                                        output = code, documentation = 0, quiet = TRUE)))
 want <- c(".has_sdt_model", ".sdt_contrast_label", ".clause_list", ".rt_comparison",
           ".rt_term_flips", "rt_screen_sentence", ".sdt_row", "report_sdt", ".les_digits",
-          "rtscreen_weight_paragraph", "sens_difference_concession", "sdt_credible_sessions",
-          "sdt_language_clause", "sdt_language_clause_model", "sens_gender_clause",
+          ".num_signed", "rtscreen_weight_paragraph", "sens_difference_concession",
+          "sdt_credible_sessions", "sdt_language_clause", "sdt_language_clause_model", "sens_gender_clause",
           "sdt_claims_guard", "rt_legacy_sentence", "rt_screen", "crit_direction_clause",
           "crit_maxranef_shift", "maxranef_claims_guard", "dom_edge_clause", "dom_sens_guard",
           ".SDT_REFIT_LABELS", ".and_list", "sdt_mcse_sentence")
