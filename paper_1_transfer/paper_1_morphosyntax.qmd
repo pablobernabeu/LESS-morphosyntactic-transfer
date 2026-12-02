@@ -1044,9 +1044,9 @@ trigger_limit_sentence <- function() {
 # The refits with the crossed by-item term (LES_P1_ACC_ITEM=1; tags _byitem and
 # _maxranef_byitem), reported beside the _maxranef refit. Each by-item refit is compared,
 # contrast by contrast over all three properties, with the refit that has the same
-# by-participant structure and no item term, and the sentence names every contrast whose
-# credibility the item term changes. A missing model prints a marker rather than being
-# read as "no change".
+# by-participant structure and no item term. The sentence counts every contrast whose
+# credibility the item term changes, and the appendix table lists them. A missing model
+# prints a marker rather than being read as "no change".
 .has_sdt_model <- function(model) !is.null(sdt_tbl) && any(sdt_tbl$model == model)
 .BYITEM_PAIRS <- c("_byitem" = "", "_maxranef_byitem" = "_maxranef")
 .byitem_comparison <- function() {
@@ -1081,44 +1081,185 @@ trigger_limit_sentence <- function() {
     sprintf("the %s group's change in %s %s for %s", r$mini_language, r$measure, between, prop)
   }
 }
-# Changed contrasts as one list of clauses: two joined by ", and", three or more by
-# semicolons, since each clause is a long noun phrase with its verb.
-.clause_list <- function(x) {
-  if (length(x) <= 2L) return(paste(x, collapse = ", and "))
-  paste0(paste(x[-length(x)], collapse = "; "), "; and ", x[length(x)])
+# A contrast row as a table label, its sessions given in a column of their own: "Criterion
+# difference", "Sensitivity difference in change", "Mini-English sensitivity change".
+.sdt_contrast_short <- function(r) {
+  if (r$contrast == "language_difference") {
+    sprintf("%s difference", tools::toTitleCase(r$measure))
+  } else if (grepl("_language_difference$", r$contrast)) {
+    sprintf("%s difference in change", tools::toTitleCase(r$measure))
+  } else {
+    sprintf("%s %s change", r$mini_language, r$measure)
+  }
+}
+# A count in words up to twelve, in figures above.
+.num_word <- function(n) {
+  w <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+         "eleven", "twelve")
+  if (n >= 1 && n <= length(w)) w[n] else as.character(n)
+}
+# Which properties the changed contrasts concern, for the sentences that count them: ", five
+# of the six for gender agreement and one for verb--object number agreement", ", all six for
+# gender agreement", ", none of the six for gender agreement" (the property on which the
+# transfer accounts make their predictions) or the property of a single one; "both" and
+# "neither" for two.
+.flip_property_note <- function(property) {
+  n <- length(property)
+  k <- table(factor(property, levels = names(LES_PROPERTY_LABELS_PROSE)))
+  k <- k[k > 0]
+  lab <- unname(LES_PROPERTY_LABELS_PROSE[names(k)])
+  if (n == 1L) return(paste0(", for ", lab))
+  if (!"gender_agreement" %in% names(k))
+    return(if (n == 2L) ", neither for gender agreement" else
+      sprintf(", none of the %s for gender agreement", .num_word(n)))
+  if (length(k) == 1L)
+    return(if (n == 2L) ", both for gender agreement" else
+      sprintf(", all %s for gender agreement", .num_word(n)))
+  parts <- sprintf("%s for %s", vapply(as.integer(k), .num_word, ""), lab)
+  parts[1] <- sprintf("%s of the %s for %s", .num_word(k[[1]]), .num_word(n), lab[1])
+  paste0(", ", .and_list(parts))
+}
+# Changed contrasts in the order the sentences name them: by property, the criterion before
+# sensitivity, a group difference at a session before a group difference in change before a
+# group's own change, and sessions in order.
+.flip_order <- function(f) {
+  kind <- ifelse(f$contrast == "language_difference", 1L,
+                 ifelse(grepl("_language_difference$", f$contrast), 2L, 3L))
+  f[order(match(f$property, names(LES_PROPERTY_LABELS_PROSE)), f$measure != "criterion", kind,
+          f$mini_language, f$session), , drop = FALSE]
+}
+# Changed contrasts as noun phrases, for the sentences that name them without estimates (the
+# appendix table gives those): "the criterion difference for gender agreement at Session 3",
+# "the group differences in how far sensitivity to differential object marking changed from
+# Sessions 3 and 4 to Session 6", "the Mini-Norwegian group's change in criterion for
+# verb--object number agreement from Session 4 to Session 6". Changes of one kind, property,
+# measure and group that end at the same session are named together. With `short = TRUE`, for
+# a passage that follows one giving the sessions, a change is named without them: "the two
+# group differences in sensitivity change for differential object marking".
+.flip_names <- function(f, short = FALSE) {
+  if (!nrow(f)) return(character())
+  f <- .flip_order(f)
+  prop <- unname(LES_PROPERTY_LABELS_PROSE[f$property])
+  prep <- ifelse(f$measure == "sensitivity", "to", "for")
+  span <- strsplit(as.character(f$session), "->", fixed = TRUE)
+  from <- vapply(span, function(s) if (length(s) == 2L) s[1] else "", "")
+  to   <- vapply(span, function(s) if (length(s) == 2L) s[2] else "", "")
+  kind <- ifelse(f$contrast == "language_difference", "difference",
+                 ifelse(grepl("_language_difference$", f$contrast), "difference_in_change", "change"))
+  key <- ifelse(kind == "difference", paste0("d", seq_len(nrow(f))),
+                paste(kind, f$property, f$measure, f$mini_language, to))
+  vapply(unique(key), function(k) {
+    i <- which(key == k); j <- i[1]; pl <- if (length(i) > 1L) "s" else ""
+    froms <- if (length(i) > 1L) paste("Sessions", .and_list(from[i])) else paste("Session", from[j])
+    if (short && kind[j] != "difference") {
+      how_many <- if (length(i) > 1L) paste0(.num_word(length(i)), " ") else ""
+      return(switch(kind[j],
+        difference_in_change = sprintf("the %sgroup difference%s in %s change for %s", how_many, pl,
+                                       f$measure[j], prop[j]),
+        change = sprintf("the %s group's %schange%s in %s %s %s", f$mini_language[j], how_many, pl,
+                         f$measure[j], prep[j], prop[j])))
+    }
+    switch(kind[j],
+      difference = sprintf("the %s difference for %s %s", f$measure[j], prop[j],
+                           if (f$session[j] == "average") "averaged over sessions" else
+                             paste("at Session", f$session[j])),
+      difference_in_change = sprintf("the group difference%s in how far %s %s %s changed from %s to Session %s",
+                                     pl, if (f$measure[j] == "sensitivity") "sensitivity" else "the criterion",
+                                     prep[j], prop[j], froms, to[j]),
+      change = sprintf("the %s group's change%s in %s %s %s from %s to Session %s", f$mini_language[j],
+                       pl, f$measure[j], prep[j], prop[j], froms, to[j]))
+  }, "", USE.NAMES = FALSE)
+}
+# A sentence-initial capital.
+.cap1 <- function(x) paste0(toupper(substr(x, 1L, 1L)), substring(x, 2L))
+# Named contrasts as one list: "a and b", "a, b and c", or "a; b; and c" when there are three
+# or more and a name has an "and" of its own ("from Sessions 2 and 4 to Session 6").
+.phrase_list <- function(x) {
+  if (length(x) >= 3L && any(grepl(" and ", x, fixed = TRUE)))
+    paste0(paste(x[-length(x)], collapse = "; "), "; and ", x[length(x)]) else .and_list(x)
+}
+# The contrasts whose credibility a refit decides, for the appendix table
+# (tbl-sdt-refit-flips) that byitem_sentence(), rt_screen_sentence() and
+# rtscreen_weight_paragraph() cite: each by-item refit against the fit with the same
+# by-participant structure, and the refit with the reaction-time screen against the reported
+# fit. One row per contrast and comparison, with the estimates of both fits ("0" without the
+# term or screen, "1" with it). A family of refits still missing is left out, as the
+# sentences that would cite it print a marker instead; NULL while both are missing, and no
+# rows when no contrast changes.
+.sdt_refit_flips <- function() {
+  bi <- .byitem_comparison(); rt <- .rt_comparison()
+  if (is.null(bi) && is.null(rt)) return(NULL)
+  cols <- c("property", "measure", "contrast", "mini_language", "session")
+  part <- function(m, sfx, refit) {
+    if (is.null(m)) return(NULL)
+    f <- m[which(m$cred != m[[paste0("cred", sfx)]]), , drop = FALSE]
+    data.frame(f[, cols, drop = FALSE], refit = rep(refit, nrow(f)),
+               med0 = f$median, lo0 = f$ci_low, hi0 = f$ci_high,
+               med1 = f[[paste0("median", sfx)]], lo1 = f[[paste0("ci_low", sfx)]],
+               hi1 = f[[paste0("ci_high", sfx)]], stringsAsFactors = FALSE)
+  }
+  refits <- c("By-item term, reported by-participant structure",
+              "By-item term, with the added slope", "Reaction-time screen")
+  out <- rbind(if (!is.null(bi)) part(bi[bi$tag == "_byitem", , drop = FALSE], "_item", refits[1]),
+               if (!is.null(bi)) part(bi[bi$tag == "_maxranef_byitem", , drop = FALSE], "_item", refits[2]),
+               part(rt, "_sc", refits[3]))
+  # Property, then comparison; within one, the criterion before sensitivity, group
+  # differences before changes, sessions in order.
+  out[order(match(out$property, names(LES_P1_PROPERTIES)), match(out$refit, refits),
+            out$measure != "criterion", out$contrast != "language_difference",
+            grepl("_language_difference$", out$contrast) == FALSE, out$session,
+            out$mini_language), , drop = FALSE]
+}
+# The appendix table's rows: two per contrast, the fit without the term or screen and then the
+# fit with it, so that the labels fit on one line in Word as well, where the table is set at
+# 12 pt. One precision per contrast (.les_digits over both fits), so that no value prints as
+# zero and the two fits of a contrast print alike. `group` (the property's table label) and
+# `refit` give each row's group and subgroup.
+.sdt_refit_table <- function(fl) {
+  n <- nrow(fl); i0 <- seq_len(n)
+  .f <- .fmt_est(c(fl$med0, fl$med1), c(fl$lo0, fl$lo1), c(fl$hi0, fl$hi1),
+                 group = rep(i0, 2))
+  o <- as.vector(rbind(i0, n + i0)); r <- rep(i0, each = 2); first <- o <= n
+  lab <- vapply(i0, function(i) .sdt_contrast_short(fl[i, ]), "")
+  ses <- ifelse(fl$session == "average", "Average", sub("->", "–", fl$session, fixed = TRUE))
+  list(body = data.frame(Contrast = ifelse(first, lab[r], ""), Sessions = ifelse(first, ses[r], ""),
+                         Fit = ifelse(first, "Without", "With"), Mdn = .f$median[o],
+                         LL = .f$lo[o], UL = .f$hi[o], stringsAsFactors = FALSE),
+       property = fl$property[r], group = unname(LES_PROPERTY_LABELS_TABLE[fl$property[r]]),
+       refit = fl$refit[r])
+}
+# What the appendix table prints when no contrast changes: the families of refits compared,
+# and those still pending.
+.sdt_refit_empty_text <- function() {
+  have <- c("the by-item term" = !is.null(.byitem_comparison()),
+            "the reaction-time screen" = !is.null(.rt_comparison()))
+  paste0("*No signal-detection contrast changed its credibility with ",
+         paste(names(have)[have], collapse = " or "), ".",
+         if (!all(have)) sprintf(" The refits with %s are pending.", names(have)[!have]) else "", "*")
 }
 byitem_sentence <- function() {
   m <- .byitem_comparison()
   if (is.null(m)) {
     return("*[The refits with the crossed by-item term are pending; their result will appear here.]*")
   }
-  flips <- m[m$cred != m$cred_item, , drop = FALSE]
-  n_words <- c("none", "one", "two", "three", "four", "five", "six")
-  .n <- function(n) if (n < length(n_words)) n_words[n + 1] else as.character(n)
+  flips <- m[which(m$cred != m$cred_item), , drop = FALSE]
   n_con <- nrow(m) / length(.BYITEM_PAIRS)
-  head <- sprintf(paste0("Refitted with the ERP models' crossed by-item term as well, the %s ",
-                         "signal-detection contrasts of the three properties, compared under ",
-                         "each by-participant structure in turn, "),
+  head <- sprintf(paste0("The accuracy models were also refitted with the ERP models' crossed ",
+                         "by-item term. Compared under each by-participant structure in turn, ",
+                         "the %s signal-detection contrasts of the three properties "),
                   if (n_con == round(n_con)) n_con else nrow(m))
   body <- if (!nrow(flips)) {
     "all kept their credibility."
   } else {
-    gender_note <- if (!any(flips$property == "gender_agreement"))
-      ", none of them for gender agreement" else ""
-    # How far the interval that excludes zero stays from it, in each changed contrast.
+    # How far the interval that excludes zero stays from it, in each changed contrast. The
+    # contrasts are counted here and listed, with both fits' estimates, in the appendix table.
     margin <- ifelse(flips$cred, pmin(abs(flips$ci_low), abs(flips$ci_high)),
                      pmin(abs(flips$ci_low_item), abs(flips$ci_high_item)))
-    descr <- vapply(seq_len(nrow(flips)), function(i) {
-      r <- flips[i, ]
-      sprintf("%s %s (%s)", .sdt_contrast_label(r),
-              if (r$cred_item) "became credible" else "ceased to be credible",
-              if (r$tag == "_byitem") "with the reported by-participant structure" else
-                "with the added slope")
-    }, "")
-    listing <- .clause_list(descr)
-    sprintf(paste0("kept their credibility in all but %s of the %d comparisons%s: %s. In each, ",
-                   "the interval that excluded zero did so by no more than %s on the logit scale."),
-            .n(nrow(flips)), nrow(m), gender_note, listing,
+    sprintf(paste0("kept their credibility in all but %s of the %d comparisons%s ",
+                   "(@tbl-sdt-refit-flips). In %s, the interval that excluded zero did so by ",
+                   "no more than %s on the logit scale."),
+            .num_word(nrow(flips)), nrow(m), .flip_property_note(flips$property),
+            if (nrow(flips) == 1L) "that comparison" else paste("each of the", .num_word(nrow(flips))),
             apa_num(ceiling(100 * max(margin)) / 100, digits = 2))
   }
   paste0(head, body, " With both terms, the difference between the gender-agreement groups' ",
@@ -1152,6 +1293,42 @@ byitem_sentence <- function() {
   out$cred_sc <- .cred(out$ci_low_sc, out$ci_high_sc)
   out
 }
+# The contrasts whose credibility the screen decides, named by the direction of the change:
+# "With the screen, three contrasts became credible: .... Three others ceased to be
+# credible: ...." (the Results), or, with `graded = TRUE`, as the results graded suggestive,
+# named without the sessions the Results give: "Three were credible only with the screen:
+# .... The other three were credible only without it: ...." (Strength of evidence). A single
+# graded result is named in full: "It is ..., credible only with the screen."
+.rt_flip_naming <- function(flips, graded = FALSE) {
+  up <- flips[flips$cred_sc, , drop = FALSE]; down <- flips[!flips$cred_sc, , drop = FALSE]
+  nu <- nrow(up); nd <- nrow(down)
+  .cn <- function(n) if (n == 1L) "contrast" else "contrasts"
+  if (!graded) {
+    s_up <- if (nu) sprintf("%s %s became credible: %s.", .num_word(nu), .cn(nu),
+                            .phrase_list(.flip_names(up)))
+    s_down <- if (nd) sprintf("%s ceased to be credible: %s.",
+                              if (nu) paste(.num_word(nd), if (nd == 1L) "other" else "others") else
+                                paste(.num_word(nd), .cn(nd)),
+                              .phrase_list(.flip_names(down)))
+    s <- c(s_up, s_down)
+    s[1] <- paste("With the screen,", s[1])
+    if (length(s) == 2L) s[2] <- .cap1(s[2])
+  } else if (nu + nd == 1L) {
+    s <- sprintf("It is %s, credible only %s the screen.", .flip_names(flips),
+                 if (nu) "with" else "without")
+  } else {
+    # "Both" or "All three" when every result goes one way, "Three" and "The other three"
+    # when they divide.
+    .lead <- function(n, other) if (other) { if (n == 1L) "The other" else paste("The other", .num_word(n)) } else
+      if (n < nu + nd) .cap1(.num_word(n)) else if (n == 2L) "Both" else paste("All", .num_word(n))
+    s <- c(if (nu) sprintf("%s %s credible only with the screen: %s.", .lead(nu, FALSE),
+                           if (nu == 1L) "was" else "were", .phrase_list(.flip_names(up, short = TRUE))),
+           if (nd) sprintf("%s %s credible only without %s: %s.", .lead(nd, nu > 0L),
+                           if (nd == 1L) "was" else "were", if (nu) "it" else "the screen",
+                           .phrase_list(.flip_names(down, short = TRUE))))
+  }
+  paste(s, collapse = " ")
+}
 rt_screen_sentence <- function() {
   m <- .rt_comparison()
   if (is.null(m) || is.null(.rt_tbl_sc) || is.null(.rt_tbl)) {
@@ -1162,7 +1339,7 @@ rt_screen_sentence <- function() {
     return(paste0(" **[Check: the screened accuracy data are not the reported trials less those ",
                   "the screen removes. Rerun 02, and 02 under LES_P1_ACC_RT_SCREEN=1.]**"))
   }
-  flips <- m[m$cred != m$cred_sc, , drop = FALSE]
+  flips <- m[which(m$cred != m$cred_sc), , drop = FALSE]
   n_words <- c("none", "one", "two", "three", "four", "five", "six")
   .n <- function(n) if (n < length(n_words)) n_words[n + 1] else as.character(n)
   # The Results lead-in already says the models were refitted with the screen.
@@ -1172,19 +1349,12 @@ rt_screen_sentence <- function() {
   body <- if (!nrow(flips)) {
     "all kept their credibility."
   } else {
-    gender_note <- if (!any(flips$property == "gender_agreement"))
-      ", none of them for gender agreement" else ""
     margin <- ifelse(flips$cred, pmin(abs(flips$ci_low), abs(flips$ci_high)),
                      pmin(abs(flips$ci_low_sc), abs(flips$ci_high_sc)))
-    descr <- vapply(seq_len(nrow(flips)), function(i) {
-      r <- flips[i, ]
-      sprintf("%s %s", .sdt_contrast_label(r),
-              if (r$cred_sc) "became credible" else "ceased to be credible")
-    }, "")
-    listing <- .clause_list(descr)
-    sprintf(paste0("kept their credibility in all but %s%s: %s. In each, the interval that ",
-                   "excluded zero did so by no more than %s on the logit scale."),
-            .n(nrow(flips)), gender_note, listing,
+    sprintf(paste0("kept their credibility in all but %s (@tbl-sdt-refit-flips). %s In %s, ",
+                   "the interval that excluded zero did so by no more than %s on the logit scale."),
+            .num_word(nrow(flips)), .rt_flip_naming(flips),
+            if (nrow(flips) == 1L) "that contrast" else paste("each of the", .num_word(nrow(flips))),
             apa_num(ceiling(100 * max(margin)) / 100, digits = 2))
   }
   # The population-level terms the Results report for the models, compared the same way.
@@ -1218,14 +1388,15 @@ rt_screen_sentence <- function() {
   list(n = nrow(m), n_flip = sum(.cred(m$ci_low, m$ci_high) != .cred(m$ci_low_sc, m$ci_high_sc)))
 }
 # The Strength-of-evidence weighing of the refit with the reaction-time screen. The
-# contrasts whose credibility the screen decides are named as the results graded
-# suggestive, beside what the two fits share for the gender-agreement criterion difference:
-# where it is credible with the screen, how much larger it is there at each session, and
-# that in both fits it is not credible at Session 2 and grows credibly between Sessions 2 and
-# 6. The paragraph reads every changed gender-agreement sensitivity contrast as running
-# against a Mini-Norwegian advantage and every changed contrast of another property as
-# unpredicted, so a marker replaces it when a gender-agreement sensitivity contrast runs the
-# other way in either fit, or when the criterion difference leaves the pattern.
+# contrasts whose credibility the screen decides are graded suggestive and named by the fit
+# that supports them (the appendix table gives their estimates), beside what the two fits
+# share for the gender-agreement criterion difference: where it is credible with the screen,
+# how much larger it is there at each session, and that in both fits it is not credible at
+# Session 2 and grows credibly between Sessions 2 and 6. The paragraph reads every changed
+# gender-agreement sensitivity contrast as running against a Mini-Norwegian advantage and
+# every changed contrast of another property as unpredicted, so a marker replaces it when a
+# gender-agreement sensitivity contrast runs the other way in either fit, or when the
+# criterion difference leaves the pattern.
 rtscreen_weight_paragraph <- function() {
   m <- .rt_comparison()
   if (is.null(m)) {
@@ -1239,7 +1410,7 @@ rtscreen_weight_paragraph <- function() {
   .grow <- function(model) .sdt_row("gender_agreement", "criterion",
                                     "change_first_to_last_language_difference", "2->6", model = model)
   .cred <- function(r) !is.null(r) && (r$ci_low > 0 || r$ci_high < 0)
-  flips <- m[m$cred != m$cred_sc, , drop = FALSE]
+  flips <- m[which(m$cred != m$cred_sc), , drop = FALSE]
   gsens <- flips[flips$property == "gender_agreement" & flips$measure == "sensitivity", , drop = FALSE]
   gap <- vapply(seq_along(ss), function(i) {
     if (is.null(rp[[i]]) || is.null(scr[[i]])) NA_real_ else abs(scr[[i]]$median) - abs(rp[[i]]$median)
@@ -1251,25 +1422,12 @@ rtscreen_weight_paragraph <- function() {
     return(paste0("**[Check: the refits with the reaction-time screen no longer fit the ",
                   "paragraph written for them in Strength of evidence. Revise it.]**"))
   }
-  # Gender agreement first, the criterion before sensitivity, sessions before changes.
-  flips <- flips[order(flips$property != "gender_agreement", flips$measure != "criterion",
-                       flips$contrast != "language_difference", flips$session), , drop = FALSE]
-  items <- vapply(seq_len(nrow(flips)), function(i) {
-    r <- flips[i, ]
-    what <- if (r$property == "gender_agreement" && r$contrast == "language_difference" &&
-                r$session %in% ss) {
-      if (r$measure == "criterion") sprintf("the criterion difference at Session %s", r$session) else
-        sprintf("the Mini-Norwegian group's lower sensitivity at Session %s", r$session)
-    } else .sdt_contrast_label(r)
-    sprintf("%s, credible only %s the screen (%s)", what, if (r$cred_sc) "with" else "without",
-            report_sdt(r$property, r$measure, r$contrast, r$session, language = r$mini_language,
-                       model = paste0("accuracy_", r$property, if (r$cred_sc) "_rtscreen" else "")))
-  }, "")
-  # The screen is named in the first item; later ones refer back to it.
-  items[-1] <- sub(" the screen (", " it (", items[-1], fixed = TRUE)
-  n_words <- c("one", "two", "three", "four", "five", "six", "seven", "eight")
-  results <- if (nrow(flips) == 1L) "the result" else
-    paste("the", if (nrow(flips) <= length(n_words)) n_words[nrow(flips)] else nrow(flips), "results")
+  # The changed contrasts are named by the fit that supports them, without estimates: the
+  # appendix table gives those.
+  flips <- .flip_order(flips)
+  summary <- .rt_flip_naming(flips, graded = TRUE)
+  results <- if (nrow(flips) == 1L) "the result" else paste("the", .num_word(nrow(flips)), "results")
+  is_dc <- grepl("_language_difference$", flips$contrast) & flips$contrast != "language_difference"
   # How far the interval that excludes zero stays from it, in the fit that supports each one,
   # and the Monte Carlo standard error of that bound (05 writes it), so a margin within two
   # of them is read as one these runs do not settle.
@@ -1280,7 +1438,16 @@ rtscreen_weight_paragraph <- function() {
            ifelse(abs(flips$ci_low) < abs(flips$ci_high), flips$mcse_low, flips$mcse_high),
            ifelse(abs(flips$ci_low_sc) < abs(flips$ci_high_sc), flips$mcse_low_sc, flips$mcse_high_sc))
   } else rep(NA_real_, nrow(flips))
-  n_mc <- sum(margin < 2 * mc, na.rm = TRUE)
+  close <- !is.na(mc) & margin < 2 * mc
+  n_mc <- sum(close)
+  # Which intervals those are: every one, the group differences in change when they are
+  # exactly those, or a count.
+  one <- nrow(flips) == 1L
+  mc_who <- if (one) "It" else if (n_mc == nrow(flips)) {
+    if (n_mc == 2L) "Both" else paste("All", .num_word(n_mc))
+  } else if (n_mc > 1L && identical(close, is_dc)) {
+    sprintf("The intervals of the %s group differences in change", .num_word(n_mc))
+  } else .cap1(paste(.num_word(n_mc), "of them"))
   sens_txt <- if (!nrow(gsens)) "" else
     sprintf(" The gender-agreement sensitivity difference%s against a Mini-Norwegian advantage, not towards one.",
             if (nrow(gsens) == 1L) " runs" else "s run")
@@ -1299,14 +1466,15 @@ rtscreen_weight_paragraph <- function() {
                     "2->6", model = sc),
          "). The screen therefore bears on the size of the difference more than on its course. ",
          "We report the fits without it, for the reasons given under *Grammaticality-judgement ",
-         "task*, and grade as suggestive ", results, " that only one of the two fits supports: ",
-         .clause_list(items), ". Each interval excluded zero, in the fit that supports it, by no ",
-         "more than ", apa_num(ceiling(100 * max(margin)) / 100, digits = 2), " on the logit scale",
-         if (n_mc) sprintf(paste0(", and %s by less than two Monte Carlo standard errors of ",
-                                  "that bound, so these runs do not settle which side of zero %s on"),
-                           if (n_mc == nrow(flips)) "every one" else paste(n_words[n_mc], "of them"),
-                           if (n_mc == 1L) "it falls" else "they fall") else "",
-         ".", sens_txt, other_txt)
+         "task*, and grade as suggestive ", results, " that only one of the two fits supports ",
+         "(@tbl-sdt-refit-flips). ", summary, " ", if (one) "Its interval" else "Each interval",
+         " excluded zero, in the fit that supports it, by no more than ",
+         apa_num(ceiling(100 * max(margin)) / 100, digits = 2), " on the logit scale.",
+         if (n_mc) sprintf(paste0(" %s did so by less than two Monte Carlo standard errors of the ",
+                                  "bound nearest zero, so these runs do not settle which side of ",
+                                  "zero %s on."),
+                           mc_who, if (n_mc == 1L) "it falls" else "they fall") else "",
+         sens_txt, other_txt)
 }
 # The concession on the gender-agreement sensitivity difference in the Discussion's
 # misanalysis account, worded from where that difference is credible in the reported fit and
@@ -1358,6 +1526,20 @@ sens_difference_concession <- function() {
 # The Discussion's opening statement of the gender-agreement sensitivity difference: where it
 # is credible in the reported fits, and in which direction. A credible Mini-Norwegian
 # advantage would contradict the sentences around it, so it is flagged.
+# The grade the Discussion's opening gives that difference: ", a difference we grade as
+# suggestive (see Strength of evidence)" when the reaction-time screen removes its
+# credibility at every session where the reported fit has it, which makes it one of the
+# results Strength of evidence grades; empty otherwise or while the refits are missing.
+sens_gender_grade <- function() {
+  m <- .rt_comparison()
+  if (is.null(m)) return("")
+  g <- m[m$property == "gender_agreement" & m$measure == "sensitivity" &
+           m$contrast == "language_difference" & m$session %in% as.character(LES_ERP_SESSIONS), ,
+         drop = FALSE]
+  cr <- g[which(g$cred), , drop = FALSE]
+  if (nrow(cr) && all(cr$cred_sc %in% FALSE))
+    ", a difference we grade as suggestive (see *Strength of evidence*)" else ""
+}
 sens_gender_clause <- function() {
   if (is.null(sdt_tbl)) return("*[pending signal-detection summaries]*")
   r <- sdt_tbl[sdt_tbl$model == "accuracy_gender_agreement" & sdt_tbl$measure == "sensitivity" &
@@ -2509,6 +2691,17 @@ crit_change_maxranef_guard <- function() {
   if (!cred(d1) && !cred(d2) && cred(v) && v$median < 0) return("")
   paste0(" **[Check: the criterion changes in the refit with the added slope no longer match ",
          "this paragraph. Revise it.]**")
+}
+# For a contrast the Results report as credible in the refit with the added slope: ", though
+# not credibly in the refit that also adds the by-item term (Table C4)" when that refit
+# leaves it not credible, empty otherwise or while either fit is missing.
+byitem_loss_clause <- function(property, measure, contrast, session, language = NULL) {
+  fit <- function(tag) .sdt_row(property, measure, contrast, session, language,
+                                paste0("accuracy_", property, tag))
+  a <- fit("_maxranef"); b <- fit("_maxranef_byitem")
+  cred <- function(r) !is.null(r) && isTRUE(r$ci_low > 0 || r$ci_high < 0)
+  if (cred(a) && !is.null(b) && !cred(b))
+    ", though not credibly in the refit that also adds the by-item term (@tbl-sdt-refit-flips)" else ""
 }
 # Posterior probability that the Mini-Norwegian group exceeds the Mini-English group on a
 # signal-detection measure at one session ("average" for the average session), from the
@@ -4361,7 +4554,7 @@ anticipated a late positivity.
 #| fig-cap: "Posterior Medians and 95% Credible Intervals of the Grammaticality Terms in Every ERP Cell"
 #| apa-note: "Points are posterior medians and horizontal lines 95% equal-tailed credible intervals (CrI) for the four grammaticality terms of each single-trial ERP model (maximal random-effect structure, informative priors). The vertical grey line marks zero. Columns are grammatical properties and rows are model terms. Within each panel, the three a priori windows run from earliest (top) to latest (bottom), with the midline estimate (circle) above the lateral one (square). Filled symbols mark intervals that exclude zero, and open symbols intervals that include it. All panels share one horizontal scale, in within-participant standard deviations of single-trial amplitude. Grammaticality (grammatical = +0.5) and language (Mini-Norwegian = +0.5) were coded before standardisation, so a positive grammaticality coefficient is a relative negativity for violations, and a positive term involving language is a larger value of the corresponding grammaticality term in the Mini-Norwegian group. Because standardisation maps both codes to about $+1$ and $-1$, a grammaticality coefficient is about half the grammatical-minus-ungrammatical difference and a term involving language about half the group difference in that grammaticality term. For verb--object number agreement, which was recorded at Sessions 4 and 6 only, the session terms index change across the retention interval."
 #| fig-width: 6.5
-#| fig-height: !expr if (erp_forest_ready) 6.3 else 1
+#| fig-height: !expr if (erp_forest_ready) 5.3 else 1
 # The note names the maximal structure and the informative priors because those are the
 # fits kept below; if LES_P1_PRIMARY is switched to "base", change "maximal" in the note.
 # Rows run from the grammaticality main effect through its two-way interactions with
@@ -5019,7 +5212,7 @@ Mini-English
 `r report_sdt("differential_object_marking", "criterion", "change_first_to_last", "3->6", "Mini-English", model = "accuracy_differential_object_marking_maxranef")`),
 and the Mini-Norwegian group's criterion for verb--object number agreement became more
 liberal between Sessions 4 and 6
-(`r report_sdt("verb_object_number_agreement", "criterion", "change_first_to_last", "4->6", "Mini-Norwegian", model = "accuracy_verb_object_number_agreement_maxranef")`).
+(`r report_sdt("verb_object_number_agreement", "criterion", "change_first_to_last", "4->6", "Mini-Norwegian", model = "accuracy_verb_object_number_agreement_maxranef")`)`r byitem_loss_clause("verb_object_number_agreement", "criterion", "change_first_to_last", "4->6", "Mini-Norwegian")`.
 We grade these changes in criterion as suggestive as well.`r crit_change_maxranef_guard()`
 
 For differential object marking, sensitivity declined less in the Mini-Norwegian group than
@@ -5252,7 +5445,7 @@ Two groups of Norwegian--English bilinguals learned miniature languages that sha
 grammatical morphemes but differed in lexicon and in where gender was marked. For gender
 agreement, the only property Norwegian has and English lacks, the Mini-Norwegian group was
 not credibly more sensitive than the Mini-English group at any session, although the
-estimate at Session 2 was imprecise. In the judgements, `r sens_gender_clause()`.
+estimate at Session 2 was imprecise. In the judgements, `r sens_gender_clause()``r sens_gender_grade()`.
 In the ERP response, the grammaticality $\times$ language term was credible
 in `r cred_cells("z_recoded_grammaticality:z_recoded_mini_language", "gender_agreement")`
 gender-agreement cells (@fig-erp-forest, second row), and its development across sessions, the grammaticality $\times$
@@ -6185,13 +6378,15 @@ if (!is.null(.td) && has_knitr) {
 }
 ```
 
-# Retention contrasts in full {#apx-retention-tables}
+# Retention and signal-detection contrasts in full {#apx-retention-tables}
 
-The Results report the contrasts on which the argument depends. The three tables below give
-the full record: every Session 4 to Session 6 contrast of the reported ERP models
+The Results report the contrasts on which the argument depends. The first three tables below
+give the full record: every Session 4 to Session 6 contrast of the reported ERP models
 (@tbl-retention), every retention-free contrast from the refits that carry an explicit
 retention indicator (@tbl-retention-free) and the sensitivity and criterion contrasts
-derived from the judgement models (@tbl-sdt-contrasts). All three are read from the pooled
+derived from the judgement models (@tbl-sdt-contrasts). The fourth lists the sensitivity and
+criterion contrasts whose credibility changes when the crossed by-item term is added or the
+reaction-time screen is applied (@tbl-sdt-refit-flips). All four are read from the pooled
 summary results files and can be reproduced from them.
 
 ```{r}
@@ -6289,6 +6484,32 @@ if (!is.null(sdt_tbl) && has_knitr) {
     subgroup = .les_group(keys$block, italic = FALSE))
 } else {
   knitr::asis_output("*Signal-detection contrasts will appear here once the summaries have run.*")
+}
+```
+
+```{r}
+#| label: tbl-sdt-refit-flips
+#| tbl-cap: "Signal-Detection Contrasts Whose Credibility Changes With the By-Item Term or the Reaction-Time Screen"
+#| apa-note: "Each contrast listed here has a 95% credible interval that excludes zero in one of the two fits compared and includes zero in the other. The subgroup rows name the comparison. The first adds the ERP models' crossed by-item term, a by-frame intercept with grammaticality and session slopes, to the reported judgement model. The second adds the same term to the refit with the by-participant slope for the interaction of grammaticality and session (the added slope). The third refits the reported model on the judgements that the reaction-time screen of the project's earlier preprocessing keeps (see *Grammaticality-judgement task*). *Without* is the fit without the term or the screen and *With* the fit with it. In the second comparison, *Without* is therefore the refit with the added slope, and its estimates differ from those of the reported model. Sensitivity and criterion are on the logit scale, and the criterion is negative for a readiness to answer grammatical. Differences are Mini-Norwegian minus Mini-English. *Sessions* gives the session at which the groups are compared, or the two sessions of a change, which is the later value minus the earlier. *Mdn* = posterior median; *LL* and *UL* = lower and upper limits of the 95% equal-tailed credible interval. Each contrast is printed to at least two decimals, and to as many more as its value nearest zero needs to show a non-zero digit, up to four, so a bound printed as 0.0000 lies within 0.00005 of zero, on the side its sign shows."
+#| apa-longtable: true
+fl <- if (!is.null(sdt_tbl)) .sdt_refit_flips() else NULL
+if (!is.null(fl) && nrow(fl) && has_knitr) {
+  tb <- .sdt_refit_table(fl)
+  # Keep the rows of one comparison together across a page break.
+  tb$body$Contrast <- .les_keep(tb$body$Contrast, paste(tb$property, tb$refit))
+  les_grid_table(tb$body,
+    header   = .les_widths(c("Contrast", "Sessions", "Fit", "*Mdn*", "*LL*", "*UL*"),
+                           pdf  = c(.46, .10, .11, .11, .11, .11),
+                           docx = c(.42, .12, .11, .117, .117, .116)),
+    align    = c("l", "c", "l", "r", "r", "r"),
+    group    = .les_group(tb$group),
+    subgroup = .les_group(tb$refit, italic = FALSE))
+} else if (!is.null(fl) && has_knitr) {
+  knitr::asis_output(.sdt_refit_empty_text())
+} else {
+  knitr::asis_output(paste0("*The contrasts whose credibility the by-item term or the ",
+                            "reaction-time screen changes will appear here once those refits ",
+                            "are pooled.*"))
 }
 ```
 
