@@ -8,7 +8,9 @@
 # claim that the upper limits of the gender grammaticality x language term lie below the
 # grammaticality coefficient where it is credible; p1_typed_guard() the audit, filter and
 # montage values the Method and appendices type; trigger_wide_sentence() the count of
-# trigger-check cells too wide to pass.
+# trigger-check cells too wide to pass. ret_gap() prints its marker in place of a
+# Mini-English Session 6 retention gap once grammatical retention exceeds ungrammatical
+# retention in the analysed data.
 #
 # The helpers are taken from the manuscript itself: knitr::purl() extracts its R code, and
 # only the named definitions are evaluated, so nothing is rendered.
@@ -36,7 +38,7 @@ invisible(suppressMessages(knitr::purl(here::here("paper_1_transfer", "paper_1_m
                                        output = code, documentation = 0, quiet = TRUE)))
 want <- c("LES_P1_PRIMARY", ".sdt_row", "crit_change_maxranef_guard", "erp_upper_guard",
           ".aud_tbl", ".aud_row", "trig_tbl", ".trig_primary", "p1_typed_guard",
-          "trigger_wide_n", "trigger_wide_sentence")
+          "trigger_wide_n", "trigger_wide_sentence", "erp_ret_tbl", "ret_gap")
 got <- character()
 for (e in parse(code, keep.source = FALSE)) {
   if (is.call(e) && identical(e[[1]], as.name("<-")) && is.name(e[[2]]) &&
@@ -81,6 +83,11 @@ ok(identical(p1_typed_guard(), ""), "the typed-value guard is silent on the comm
 trig_tbl$bound <- 1.0
 ok(has(p1_typed_guard(), "the 0.91 uV bound"), "a changed equivalence bound is flagged")
 trig_tbl <- trig_committed
+aud_committed <- .aud_tbl
+.aud_tbl$value[.aud_tbl$quantity == "s6_me_gap_dom_pp"] <- 1.1
+ok(has(p1_typed_guard(), "grammatical below ungrammatical retention"),
+   "an audit retention gap that changes direction is flagged")
+.aud_tbl <- aud_committed
 
 # --- trigger_wide_sentence ---------------------------------------------------------------
 d <- .trig_primary()
@@ -90,5 +97,20 @@ ok(has(trigger_wide_sentence(), "In five of the cells"), "the appendix sentence 
 trig_tbl$se <- trig_tbl$se / 10
 ok(identical(trigger_wide_sentence(), ""), "with no such cell the sentence is dropped")
 trig_tbl <- trig_committed
+
+# --- ret_gap ------------------------------------------------------------------------------
+ret_committed <- erp_ret_tbl
+ret_props <- c("gender_agreement", "differential_object_marking", "verb_object_number_agreement")
+ok(!any(has(vapply(ret_props, ret_gap, ""), "[Check:")),
+   "the retention-gap guard is silent on the committed retention")
+k <- erp_ret_tbl$scope == "per_condition_canonical" & erp_ret_tbl$session %in% 6 &
+  erp_ret_tbl$mini_language == "Mini-English" &
+  erp_ret_tbl$grammatical_property == "differential_object_marking" &
+  erp_ret_tbl$grammaticality == "Grammatical"
+ok(sum(k) == 1L, "the perturbed retention cell exists")
+erp_ret_tbl$mean_retained[k] <- erp_ret_tbl$mean_retained[k] + 1
+ok(has(ret_gap("differential_object_marking"), "[Check:"),
+   "a gap in which grammatical retention exceeds ungrammatical retention is flagged")
+erp_ret_tbl <- ret_committed
 
 cat("\nAll guard checks passed.\n")

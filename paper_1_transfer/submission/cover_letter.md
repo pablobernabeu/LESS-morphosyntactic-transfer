@@ -20,7 +20,7 @@ the scalp distribution of the grammaticality response with time-resolved multiva
 decoding. For gender agreement, a property of Norwegian that English lacks, neither the
 judgements nor the ERP response gave evidence that the learners of the Norwegian-like
 language were more sensitive than the learners of the English-like one, although the
-earliest estimate was imprecise and the ERP effect grew with training in both groups. In the later sessions the learners of the Norwegian-like
+earliest estimate was imprecise and the ERP effect grew with training in both groups. In the later sessions, the learners of the Norwegian-like
 language accepted gender-agreement sentences more readily, ungrammatical ones included, but
 that difference in response criterion did not survive modelling each learner's change in
 criterion, and the manuscript grades it as suggestive. The absence of a sensitivity
@@ -35,8 +35,9 @@ A companion manuscript reporting the cognitive and resting-state predictors of l
 in the same sample is under consideration at Bilingualism: Language and Cognition. The
 two papers share participants and design, and both analyse the grammaticality judgements.
 This paper analyses them as sensitivity and response criterion compared between the two
-miniature languages, and the companion analyses them as accuracy predicted by baseline
-cognitive and resting-state measures. Only this paper analyses the event-related
+miniature languages. The companion analyses them as accuracy predicted by baseline
+cognitive and resting-state measures and, in signal-detection refits of the same models,
+as sensitivity and response bias. Only this paper analyses the event-related
 potentials, and only the companion analyses the cognitive battery and the resting-state
 recordings. We cite the companion as a submitted manuscript and supply a copy for the
 editor's reference.

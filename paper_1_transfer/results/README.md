@@ -3,7 +3,9 @@
 Every number in the Results of Paper 1 comes from a file in this folder. Nothing here is
 written by hand, nothing is edited by hand, and no Results statistic is transcribed into the
 `.qmd`. A few values in the Method and the appendices that describe checks on the raw
-recordings are typed, because no file here holds them. The manuscript
+recordings are typed. Some are held in no committed file. A render-time guard,
+`p1_typed_guard()`, checks others against the files that hold them and prints a marker in the
+manuscript on any mismatch. The manuscript
 reads these files through inline R, so re-rendering is what updates the reported values.
 If a number in the paper looks wrong, the file is where to look, and the script that wrote
 the file is where to fix it.

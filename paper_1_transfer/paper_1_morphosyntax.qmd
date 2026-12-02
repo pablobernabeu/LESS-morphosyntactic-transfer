@@ -814,14 +814,15 @@ other_lang_sentence <- function() {
     paste0("**[Check: not every language named is known to mark grammatical gender (",
            paste(setdiff(o$language, gendered), collapse = ", "), "). Revise this sentence.]**")
   }
-  paste0(n, " of the ", pstat("n_lhq3", "value", 0), " also reported knowledge of at least ",
+  paste0("Of the ", pstat("n_lhq3", "value", 0), ", ", n, " also reported knowledge of at least ",
          "one further language, most often ", paste(top, collapse = " or "), ". ", gender_txt,
          " The design did not screen them out (see Limitations).")
 }
 
 # Retention gap between grammatical and ungrammatical trials (percentage points of the trials
 # presented per condition) in one group, session and property of the analysed single-trial
-# data (_erp_trial_retention.csv, scope per_condition_canonical), to one decimal.
+# data (_erp_trial_retention.csv, scope per_condition_canonical), to one decimal. The appendix
+# reads each gap as a shortfall of grammatical retention, so a reversed gap prints a marker.
 ret_gap <- function(property, session = 6, language = "Mini-English") {
   if (is.null(erp_ret_tbl)) return("NN")
   r <- erp_ret_tbl[erp_ret_tbl$scope == "per_condition_canonical" &
@@ -831,8 +832,10 @@ ret_gap <- function(property, session = 6, language = "Mini-English") {
   g <- r$mean_retained[r$grammaticality == "Grammatical"]
   u <- r$mean_retained[r$grammaticality == "Ungrammatical"]
   p <- unique(r$presented_per_cell)
-  if (length(g) != 1L || length(u) != 1L || length(p) != 1L) return("NN")
-  formatC(100 * abs(g - u) / p, format = "f", digits = 1)
+  if (length(g) != 1L || length(u) != 1L || length(p) != 1L || !is.finite(g - u)) return("NN")
+  if (g > u) return(paste0("**[Check: grammatical retention now exceeds ungrammatical retention ",
+                           "in the analysed data. Revise this sentence.]**"))
+  formatC(100 * (u - g) / p, format = "f", digits = 1)
 }
 
 # Share of the retained Session 3 trials held by the nine reprocessed datasets, per
@@ -905,6 +908,12 @@ trigger_check_sentence <- function() {
             if (all(ex$D_int < 0)) "negative" else if (all(ex$D_int > 0)) "positive" else "extreme",
             .w(nrow(d)), apa_num(0.1 * nrow(d), digits = 1), if (0.1 * nrow(d) == 1) "" else "s")
   }
+  g <- if (nrow(ex) == 1L) d[d$property == ex$property, , drop = FALSE] else d[0, ]
+  if (nrow(g) > 1L && (all(g$D_int < 0) || all(g$D_int > 0))) {
+    ex_txt <- paste0(ex_txt, sprintf(" For %s, $D$ was %s in all %s cells, which share their trials.",
+                                     unname(lab[ex$property]),
+                                     if (all(g$D_int < 0)) "negative" else "positive", .w(nrow(g))))
+  }
   sprintf(paste0("%s Across the %s recordings, %s%% of the eligible grammatical and ",
                  "ungrammatical words had been discarded.%s The interval reaching furthest from ",
                  "zero was that of %s (%s), which would shift the analysed contrast by $%s$ µV at ",
@@ -917,9 +926,11 @@ trigger_check_sentence <- function() {
 # misfiltered, invalid and recovered recordings (nine, three, two), the reprocessing filter
 # (0.1 Hz, 30 Hz, order 4), the reconstruction error (below 0.0004 uV), the events of the
 # recovered Session 2 record (31 of 144), the share of history events at another lag
-# (about a third), the trigger step (about 10.7 ms), the check's bound (0.91 uV) and the
-# montage (30 electrodes in nine regions, 31 decoder channels with FCz). Empty while every
-# value agrees, and otherwise a marker naming the ones that do not.
+# (about a third), the direction of the audit's Session 6 retention gaps, the check's bound
+# (0.91 uV) and the montage (30 electrodes in nine regions). The trigger step is printed from
+# its file, and the 31 decoder channels are not checked, because no stored file holds that
+# count (ISSUES.md R1-11). Empty while every value agrees, and otherwise a marker naming the
+# ones that do not.
 p1_typed_guard <- function() {
   bad <- character()
   chk <- function(ok, what) if (!isTRUE(ok)) bad <<- c(bad, what)
@@ -943,8 +954,13 @@ p1_typed_guard <- function() {
   a <- .aud_row("events_history_lag_not5"); b <- .aud_row("events_history")
   if (!is.null(a) && !is.null(b)) chk(a$value / b$value > .30 && a$value / b$value < .37,
                                       "about a third of the history events at another lag")
-  st <- .aud_row("trigger_step_mean_ms")
-  if (!is.null(st)) chk(abs(st$value - 10.7) < 0.05, "a trigger step of 10.7 ms")
+  # The audit's Mini-English Session 6 gaps, which the appendix types as shortfalls of
+  # grammatical retention and prints as sizes through aud(..., abs = TRUE).
+  sg <- vapply(paste0("s6_me_gap_", c("gender", "dom", "voa"), "_pp"), function(q) {
+    r <- .aud_row(q)
+    if (is.null(r)) NA_real_ else r$value
+  }, numeric(1))
+  if (!anyNA(sg)) chk(all(sg < 0), "grammatical below ungrammatical retention in the audit")
   if (!is.null(trig_tbl)) chk(identical(unique(trig_tbl$bound), 0.91), "the 0.91 uV bound")
   ex <- .read_csv_if(paper1_results("_electrode_coordinates.csv"))
   if (!is.null(ex)) {
@@ -955,8 +971,10 @@ p1_typed_guard <- function() {
   paste0(" **[Check: these typed values no longer match their source files: ",
          paste(bad, collapse = "; "), ".]**")
 }
-# The discarded share Amendment 5 expected when it fixed the check's equivalence bound
-# (CODEBOOK, bound). The shift bound the protocol allows is this share times the bound.
+# The discarded share Amendment 5 expected when it fixed the check's equivalence bound:
+# 0.362 in the protocol, which is not in this repository, and about 0.36 in the CODEBOOK
+# (bound). The shift bound the protocol allows is this share times the bound. The appendix
+# prints the share as a whole percentage.
 TRIG_PROTOCOL_SHARE <- 0.362
 trig_shift_bound <- function() {
   d <- .trig_primary()
@@ -996,18 +1014,27 @@ trigger_limit_sentence <- function() {
                         "segmented the exports had discarded %s%% of the critical words (about a ",
                         "third across all recordings), and the check of whether the discarded ",
                         "words differ from the kept ones passed in %s of its %s cells ",
-                        "(@tbl-trigger-check). Elsewhere it cannot exclude an omission that ",
+                        "(@tbl-trigger-check). Elsewhere, it cannot exclude an omission that ",
                         "shifts a grammaticality contrast by more than the %s µV the protocol's ",
                         "bound allows."),
                  .w(max(d$n_recordings)), apa_num(100 * share, digits = 0), .w(sum(d$passes)),
                  .w(nrow(d)), trig_shift_bound())
   if (nrow(ex) == 1L && ex$D_int < 0) {
-    out <- paste0(out, sprintf(paste0(" In the one cell where the two sets differed (%s, %s ms, ",
+    p_lab <- unname(LES_PROPERTY_LABELS_PROSE[ex$property])
+    out <- paste0(out, sprintf(paste0(" In the one cell whose 90%% interval excluded zero (%s, %s ms, ",
                                       "%s), the discarded words carried the more negative ",
                                       "difference, so the analysed contrast there understates ",
                                       "any violation negativity."),
-                               unname(LES_PROPERTY_LABELS_PROSE[ex$property]), sub("_", "--", ex$window),
-                               ex$macroregion))
+                               p_lab, sub("_", "--", ex$window), ex$macroregion))
+    g <- d[d$property == ex$property, , drop = FALSE]
+    if (nrow(g) > 1L && all(g$D_int < 0)) {
+      out <- paste0(out, sprintf(paste0(" For %s, the estimate was negative in all %s cells, which ",
+                                        "share their trials, so the analysed ungrammatical-minus-",
+                                        "grammatical difference may be shifted in the positive ",
+                                        "direction throughout, understating any negativity and ",
+                                        "overstating any positivity."),
+                                 p_lab, .w(nrow(g))))
+    }
   } else if (nrow(ex)) {
     out <- paste0(out, " **[Check: describe the cells whose interval excludes zero.]**")
   }
@@ -1165,8 +1192,8 @@ rt_screen_sentence <- function() {
   terms_txt <- if (is.null(terms)) "" else if (terms$n_flip == 0L)
     sprintf(" None of the %d population-level terms of the three models changed its relation to zero.",
             terms$n)
-  else sprintf(" %s of the %d population-level terms of the three models changed its relation to zero.",
-               tools::toTitleCase(.n(terms$n_flip)), terms$n)
+  else sprintf(" %s of the %d population-level terms of the three models changed %s relation to zero.",
+               tools::toTitleCase(.n(terms$n_flip)), terms$n, if (terms$n_flip == 1L) "its" else "their")
   rep <- .sdt_row("gender_agreement", "criterion", "language_difference", "average")
   paste0(head, body, terms_txt, " With the screen, the difference between the ",
          "gender-agreement groups' criteria averaged over sessions was ",
@@ -1958,7 +1985,7 @@ dec_tgm_sentence <- function(prop) {
     "the conditions' difference average to zero over that interval, so a difference that ",
     "changes across it must reverse there. Decoders trained in the last third of the baseline ",
     "classified the first 100 ms after onset at %s, so that pattern carried across onset. From ",
-    "200 ms to the end of the epoch a different pattern held. Decoders trained there classified ",
+    "200 ms to the end of the epoch, a different pattern held. Decoders trained there classified ",
     "the other latencies of that span at %s, whereas those trained in the last third of the ",
     "baseline classified it at %s. The response to the differing preceding word ",
     "overlaps the epoch, and the subtraction carries the conditions' difference in the baseline ",
@@ -2442,7 +2469,7 @@ erp_term_range <- function(term, property, stat = c("ci_high", "ci_low", "median
   }
   if (!any(k)) return("*[term not found]*")
   x <- tbl[[stat]][k]
-  paste(.num_signed(min(x), 3L), "to", .num_signed(max(x), 3L))
+  les_minus(paste(.num_signed(min(x), 3L), "to", .num_signed(max(x), 3L)))
 }
 # Strength of evidence says that, in every primary gender cell where the grammaticality
 # effect is credible, the upper limit of the grammaticality x language term lies below the
@@ -2865,14 +2892,14 @@ rt_legacy_sentence <- function() {
 .gap_tbl <- .read_csv_if(paper1_results("_accuracy_input_gaps.csv"))
 acc_gap_sentence <- function() {
   if (is.null(.gap_tbl)) {
-    return(paste0("Two features of the Session 4 logs removed further judgements ",
+    return(paste0("Two features of the Session 4 logs had already kept further judgements out of that count ",
                   "*[counts pending the accuracy extraction]*."))
   }
   lost <- .gap_tbl[.gap_tbl$reason %in% c("split_export", "semicolon_delimited"), , drop = FALSE]
   if (!all(.gap_tbl$reason %in% c("split_export", "semicolon_delimited", "unread_extra_export")) ||
       !identical(sort(unique(as.character(lost$session))), "4") ||
       !setequal(unique(lost$reason), c("split_export", "semicolon_delimited"))) {
-    return(paste0("Some Session 4 logs could not be read, which removed further judgements ",
+    return(paste0("Some Session 4 logs could not be read, which had already kept further judgements out of that count ",
                   "**[Check: the input-gap census no longer matches the ",
                   "two features and the one session this sentence describes]**."))
   }
@@ -2883,7 +2910,7 @@ acc_gap_sentence <- function() {
                             "eight", "nine")[n] else format(n, big.mark = ",")
   }
   sprintf(paste0(
-    "Two features of the Session 4 logs removed further judgements. ",
+    "Two features of the Session 4 logs had already kept further judgements out of that count. ",
     "The runs of %s participants were exported in two files whose names the extraction's ",
     "file pattern does not match, and the logs of %s participants were exported with a ",
     "semicolon delimiter that the comma-delimited reader cannot parse. Those participants ",
@@ -3135,7 +3162,7 @@ between judgement tasks and electrophysiology is visible in the literature
 `r lit_n("All L3-transfer research")` records on L3 transfer were indexed between
 `r lit_years()`. Of those, `r lit_n("Acceptability/grammaticality judgement")` used
 acceptability or grammaticality judgements and `r lit_n("Electrophysiology (ERP/EEG)")`
-used electrophysiology, a ratio of roughly `r lit_ratio()` to one. The field has grown
+used electrophysiology, a ratio of roughly `r lit_ratio()` to 1. The field has grown
 steadily, but the number of electrophysiological studies has not.
 
 Online evidence has nonetheless begun to appear. Eye-tracking in Polish--English bilinguals
@@ -3195,7 +3222,7 @@ if (!is.null(lit_tbl)) {
 }
 ```
 Three components are relevant here. The left-anterior negativity (LAN) is often linked to
-morphosyntactic agreement checking, although it is small and appears in only some
+morphosyntactic agreement checking, although it appears in only about half of
 participants and items [@caffarra2019]. The N400 is a negativity sensitive to
 lexical--semantic and thematic integration [@frisch2001; @nieuwland2013]. It has also been
 reported for agreement violations in novice classroom learners, before a late positivity
@@ -3244,9 +3271,9 @@ Two artificial-language studies come closer to the present materials. Each train
 on miniature languages with a Norwegian lexicon and case marking, a property Norwegian lacks.
 Where the case language and the miniature language marked case in the same overt form, on
 the noun, prior knowledge of the case language eased early acquisition even though the
-lexicon cued Norwegian [@mitrofanova2023; @castle2026]. In the first study, Greek, which
+lexicon cued Norwegian [@mitrofanova2023; @castle2026]. In the earlier study [@mitrofanova2023], Greek, which
 marks case on the determiner, did not appear to give such an advantage at early stages of
-acquisition. The second study suggested that the advantage may depend on an SVO word-order
+acquisition. The later study [@castle2026] suggested that the advantage may depend on an SVO word-order
 bias and on proficiency. The overt realisation of a property appears to condition
 crosslinguistic influence. The present gender manipulation
 varies that realisation between the two miniature languages.
@@ -3635,8 +3662,8 @@ linked-mastoid reference of the other sessions as each export was read. Second, 
 processing oversight, the Session 3 recordings of nine participants had been high-pass
 filtered at 1 Hz, whereas every other recording was filtered at 0.1 Hz. The 1 Hz data
 enter no analysis, because a 1 Hz high-pass is a documented source of artefacts in this
-kind of paradigm [@tanner2015], and filtering in general can introduce artefacts
-[@widmann2015]. Under a protocol fixed before any
+kind of paradigm [@tanner2015; on filter artefacts in general, see
+@widmann2015]. Under a protocol fixed before any
 reprocessed output was inspected, the nine recordings were reprocessed from the raw data
 at 0.1 Hz. Every other step and every retained trial were kept as archived, and the
 reprocessed data enter every fitted ERP model, the decoding and the ERP displays.`r misfilter_status()`
@@ -3655,7 +3682,7 @@ neither the filter nor the segmentation affects the judgement logs.
 Each critical word was marked by four serial-port triggers. The segmentation kept a word
 only when the trigger of its grammaticality condition followed the trigger of its
 grammatical property by exactly five samples (the nominal 10 ms). The realised spacing
-averaged about 10.7 ms. As a result, about a third of critical words failed that rule and
+averaged about `r aud("trigger_step_mean_ms", 1)` ms. As a result, about a third of critical words failed that rule and
 yielded no epoch. Epochs were also screened semi-automatically for artefacts, and the operator removed
 some of those flagged. The odds ratio reported next comes from the exports analysed in
 September 2026, before the two wrongly segmented records were recovered. Within recordings,
@@ -3666,7 +3693,7 @@ ratio for losing an ungrammatical against a grammatical trial
 removed about as many grammatical as ungrammatical trials. Even balanced loss biases the
 grammaticality contrast if the discarded trials differ from the kept ones within a condition,
 which @apx-eeg-processing checks. The loss was not perfectly even across groups and sessions,
-however. On average, `r erp_ret("mean")` of the 48
+however (@apx-eeg-processing). On average, `r erp_ret("mean")` of the 48
 presented trials were retained per modelled cell ($SD = `r erp_ret("sd")`$). Averaged over
 properties and sessions, with each group, property and session weighted equally,
 `r ret_by_gram("Grammatical")` of the 48 grammatical and `r ret_by_gram("Ungrammatical")` of
@@ -3786,7 +3813,7 @@ property in the ERP and the accuracy models alike. The change in an effect betwe
 across the retention interval, is then a single linear combination of the posterior
 draws.
 
-The ERP models carry one further covariate, the L1 Dominance Score. It is one of the
+The ERP models carry a between-participant covariate, the L1 Dominance Score. It is one of the
 aggregated language-dominance scores that the Language History Questionnaire calculates
 automatically [LHQ3: @lhq3]. We read it from the questionnaire's Aggregate Scores export
 and $z$-standardised it with the other continuous predictors. The score indexes how far the first language dominates the
@@ -3873,9 +3900,9 @@ interaction, although the design would support one. The structure we call maxima
 maximal for participants only. To the extent that frames differ in how their
 grammaticality effect develops across sessions, the intervals of the grammaticality
 $\times$ session and grammaticality $\times$ session $\times$ language terms may be too
-narrow. Adding the by-item grammaticality slope barely changes the intervals
-(@apx-analytic-decisions-in-detail), which suggests that by-item variation is small in
-these data, but the by-item interaction slope was not tested.
+narrow. Adding the by-item grammaticality slope barely changes the intervals, which
+suggests that by-item variation is small in these data, but the by-item interaction slope
+was not tested.
 
 Session enters these models as a single linear predictor. The change in the grammaticality
 effect across the retention interval is read off the fitted trend and is not estimated for
@@ -3936,7 +3963,7 @@ number of trials. On the logit scale, $d_L$ is about 1.7 times the probit $d'$
 [@decarlo1998]. For display, $d'$ and $c$ were also computed per
 participant and session with the log-linear correction for extreme rates [@hautus1995].
 The models were specified when the grammaticality terms were still read as discrimination.
-*Transparency, preregistration and analysis status* records when and why that reading was
+@apx-analytic-decisions-in-detail records when and why that reading was
 replaced.
 
 The reported accuracy models include by-participant slopes for grammaticality and for
@@ -4332,7 +4359,7 @@ anticipated a late positivity.
 ```{r}
 #| label: fig-erp-forest
 #| fig-cap: "Posterior Medians and 95% Credible Intervals of the Grammaticality Terms in Every ERP Cell"
-#| apa-note: "Points are posterior medians and horizontal lines 95% equal-tailed credible intervals (CrI) for the four grammaticality terms of each single-trial ERP model (maximal random-effect structure, informative priors). The vertical grey line marks zero. Columns are grammatical properties and rows are model terms. Within each panel, the three a priori windows run from earliest (top) to latest (bottom), with the midline estimate (circle) above the lateral one (square). Filled symbols mark intervals that exclude zero, and open symbols intervals that include it. All panels share one horizontal scale, in within-participant standard deviations of single-trial amplitude. Grammaticality (grammatical = +0.5) and language (Mini-Norwegian = +0.5) were coded before standardisation, so a positive grammaticality coefficient is a relative negativity for violations, and a positive term involving language is a larger value of the corresponding grammaticality term in the Mini-Norwegian group. Because standardisation maps both codes to about +1 and -1, a grammaticality coefficient is about half the grammatical-minus-ungrammatical difference and a term involving language about half the group difference in that grammaticality term. For verb--object number agreement, which was recorded at Sessions 4 and 6 only, the session terms index change across the retention interval."
+#| apa-note: "Points are posterior medians and horizontal lines 95% equal-tailed credible intervals (CrI) for the four grammaticality terms of each single-trial ERP model (maximal random-effect structure, informative priors). The vertical grey line marks zero. Columns are grammatical properties and rows are model terms. Within each panel, the three a priori windows run from earliest (top) to latest (bottom), with the midline estimate (circle) above the lateral one (square). Filled symbols mark intervals that exclude zero, and open symbols intervals that include it. All panels share one horizontal scale, in within-participant standard deviations of single-trial amplitude. Grammaticality (grammatical = +0.5) and language (Mini-Norwegian = +0.5) were coded before standardisation, so a positive grammaticality coefficient is a relative negativity for violations, and a positive term involving language is a larger value of the corresponding grammaticality term in the Mini-Norwegian group. Because standardisation maps both codes to about $+1$ and $-1$, a grammaticality coefficient is about half the grammatical-minus-ungrammatical difference and a term involving language about half the group difference in that grammaticality term. For verb--object number agreement, which was recorded at Sessions 4 and 6 only, the session terms index change across the retention interval."
 #| fig-width: 6.5
 #| fig-height: !expr if (erp_forest_ready) 6.3 else 1
 # The note names the maximal structure and the informative priors because those are the
@@ -4967,6 +4994,8 @@ grammaticality $\times$ language and grammaticality $\times$ session $\times$ la
 and the sensitivity difference by the language and session $\times$ language terms
 (`r report_effect("accuracy_gender_agreement", "z_recoded_mini_language")`;
 `r report_effect("accuracy_gender_agreement", "z_recoded_session:z_recoded_mini_language")`).
+The upper limit of the session $\times$ language interval lies below zero by less than the
+Monte Carlo error of that bound, so which side of zero it falls on is not settled.
 The reported models carry by-participant slopes for grammaticality and for session but not
 for their interaction, which is the within-participant change in criterion. When the models
 were refitted with that slope, the estimates of the difference between the gender-agreement
@@ -5152,7 +5181,7 @@ if (!is.null(ov) && nrow(ov)) {
 
 The properties differed in separability, but their ordering has to be read against
 the pre-stimulus baseline. Differential object marking, whose univariate effect was the
-weakest and shortest-lived, was by far the most separable. Its overall time-course had
+shortest-lived, was by far the most separable. Its overall time-course had
 `r dec_count(dec_dom, "n_overall_fdr", "cluster")` surviving FDR correction and peaked
 post-stimulus at AUC `r dec_val(dec_dom, "max_auc_ov", 2)` (at
 `r dec_val(dec_dom, "peak_ms")` ms; @fig-decoding). The pre-stimulus baseline should sit
@@ -5378,7 +5407,7 @@ specifics. Their learners produced no P600 to gender-agreement violations at fir
 and neither did ours at any session. Under a comparable artificial-language paradigm, the
 dominant signature for gender agreement here was a violation negativity. The measurement
 occasions were not comparable. Their ERPs were recorded at first exposure, whereas
-ours begin after the first training session, whose post-training test was repeated once when
+ours begin after pretraining, training and a test, which were repeated once when
 a learner scored below 80%, and continue across four sessions. Both studies found an early
 negativity to gender-agreement violations, but theirs was confined to the English-lexicon
 group and to right-anterior electrodes, whereas ours was not credibly modulated by language
@@ -5450,8 +5479,9 @@ sensitivity, by contrast, fell over the same interval in both groups. In the rep
 fell further in the Mini-Norwegian group than in the Mini-English group
 (`r report_sdt("gender_agreement", "sensitivity", "change_s4_to_s6_language_difference", "4->6")`).
 The interval for that difference excluded zero by less than the Monte Carlo error of its
-bound, and the difference was not credible with the by-item term or the reaction-time
-screen. We grade it as suggestive (see *Strength of evidence*). One training study of this
+bound, and the difference was not credible under the weak priors, with the added slope,
+with the by-item term, with both or with the reaction-time screen. We grade it as
+suggestive (see *Strength of evidence*). One training study of this
 kind found violation responses that held or grew over months without exposure
 [@morganshort2012plos], and the offline interval here could allow the kind of
 consolidation described for memory in general [@dudai2015] and for newly learned words
@@ -5518,7 +5548,7 @@ the dimensionality of the underlying code [@davis2014].
 If the grammaticality response were largely a single general signal, of salience
 [@sassenhagen2019] or of integration effort [@aurnhammer2023], a decoder trained on one
 property should transfer to the others. No direction exceeded a peak AUC of `r xprop_max()`, and without a
-null distribution that value cannot be distinguished from chance. This null is weak evidence
+null distribution that value cannot be distinguished from chance. This null is not evidence
 against a single general signal. A decoder can transfer between two properties only as far
 as each is decodable on its own, and every train--test pair includes gender agreement or
 verb--object number agreement. Within property, the separability of gender agreement was
@@ -5649,7 +5679,7 @@ structural similarity could activate previously acquired languages almost equall
 Several further features of the design constrain the conclusions. Because the properties
 enter at different sessions, a property's identity is confounded with its amount of exposure,
 and cross-property comparisons are not matched for exposure. Assignment to language followed
-a fixed rule on the participant identifier and was not random. The post-training test was
+a fixed rule on the participant identifier and was not random. Pretraining, training and the post-training test were
 repeated once for any learner who scored below 80% at the first attempt, and every learner
 then continued. As a result, the first ERP session follows a variable amount of training.
 Additional gendered or case-marking languages reported under *Participants* were not screened
@@ -6041,7 +6071,7 @@ most. The second step cut 1,200 ms epochs beginning 130 ms before the condition 
 kept an epoch only if it lay wholly within a retained first-step epoch. An epoch met that
 requirement only when the condition trigger fell exactly five samples after the property
 trigger. The triggers had a nominal spacing of 10 ms, but the realised spacing averaged
-about 10.7 ms. At 500 Hz, the two triggers were six samples apart for about a third of
+about `r aud("trigger_step_mean_ms", 1)` ms. At 500 Hz, the two triggers were six samples apart for about a third of
 critical words, and those words yielded no epoch. An audit of the behavioural logs,
 marker files, processing histories and exports of every participant-session traced each
 loss to its cause.
@@ -6101,7 +6131,7 @@ scripts and the tables these figures are read from are in the project repository
 
 ## The trials the trigger rule discards
 
-The two-step segmentation described in the Method kept a critical word only when its
+The two-step segmentation described above kept a critical word only when its
 condition trigger followed its property trigger by exactly five samples, and about a third of
 the words failed that rule. Fewer trials lower precision, but they bias the grammaticality
 contrast only if the discarded trials differ from the kept ones within a condition. Before
@@ -6119,7 +6149,7 @@ difference between discarded and kept trials in the ungrammatical-minus-grammati
 contrast, with the recordings weighted equally. Omitting the discarded trials shifts the
 analysed contrast by the discarded share times $D$. A cell passed where the 90% interval of
 $D$ lay within $\pm 0.91$ µV (two one-sided tests at $\alpha = .05$), a bound that, at the
-discarded share of `r TRIG_PROTOCOL_SHARE` the protocol expected, keeps that shift within
+discarded share of about `r apa_num(100 * TRIG_PROTOCOL_SHARE, digits = 0)`% that the protocol expected, keeps that shift within
 about `r trig_shift_bound()` µV. `r trigger_check_sentence()` The protocol planned the check
 for about 80% power in a single cell and much less for all cells jointly.`r trigger_wide_sentence()`
 A pass therefore bounds
@@ -6322,8 +6352,8 @@ The interaction is credible in
 `r cred_cells("z_recoded_grammaticality:z_recoded_mini_language", structure = "itemslope")`
 cells under the maximal structure against
 `r cred_cells("z_recoded_grammaticality:z_recoded_mini_language", structure = "base")` without the slope.`r cred_agree_guard("", "_itemslope", differ = "z_recoded_grammaticality:z_recoded_mini_language")`
-No conclusion depends on that cell. Because the two structures give nearly the same
-results, by-item variability in the grammaticality response is small in these data. The
+No conclusion depends on that cell. That the two structures give nearly the same
+results suggests that by-item variability in the grammaticality response is small in these data. The
 case for the maximal structure comes from the argument of the previous section alone.
 
 ## The decoding correction family
@@ -6697,7 +6727,7 @@ distinguish a model that converged comfortably from one that converged marginall
 .conv_defs <- paste(
   "$\\widehat{R}$ = largest rank-normalised $\\widehat{R}$; Bulk and Tail = smallest bulk",
   "and tail effective sample size (ESS), each over all parameters of the model.",
-  "$\\widehat{R}$ is rounded to three decimals; the criteria ($\\widehat{R}$ < 1.01, both",
+  "$\\widehat{R}$ is rounded to three decimals. The criteria ($\\widehat{R}$ < 1.01, both",
   "ESS > 400, no divergent transitions) were applied before rounding.")
 .conv_note_erp <- function() c(
   paste0(

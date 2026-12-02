@@ -16,10 +16,13 @@ alone.** The machine-written summary tables the manuscript reads are committed u
 from those files. A few values in the Method and the appendices describe checks made on the
 raw recordings (the correlation of a trial's cluster rows and the narrowing of intervals it
 caused, the Session 2 re-reference, the reconstruction of the misfiltered exports and the
-recovered Session 2 record). They are typed into the manuscript, because no committed table
-holds them. Re-fitting the models from raw EEG is a
-separate, much heavier job that needs a cluster and the raw recordings; see *Re-fitting the
-models* below.
+recovered Session 2 record). They are typed into the manuscript. The filter settings and
+error of the reconstruction and the event counts of the recovered Session 2 record are also
+held in `paper_1_transfer/eeg_overlay_provenance.csv` and
+`eeg_overlay_recovery_provenance.csv`, and a render-time guard, `p1_typed_guard()`, prints a
+marker in the manuscript if the text and those files disagree. No committed table holds the
+others. Re-fitting the models from raw EEG is a separate, much heavier job that needs a
+cluster and the raw recordings (see *Re-fitting the models* below).
 
 ## Layout
 
