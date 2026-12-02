@@ -3207,7 +3207,8 @@ between-participants factor.`r abstract_guard()`
 The six-session protocol comprised an approximately 1.5-hour home baseline (Session 1),
 laboratory sessions of approximately 2.5 hours (Session 2), 2.5 hours (Session 3), and
 3 hours (Session 4), a 1-hour home retest (Session 5), and a 2.5-hour laboratory
-retention session (Session 6). Of the `r pstat("n_lhq3", "value", 0)` participants
+retention session (Session 6). @apx-durations gives the observed duration of each home task
+and laboratory phase. Of the `r pstat("n_lhq3", "value", 0)` participants
 with a Language History Questionnaire record [LHQ3: @lhq3], the mean age was
 `r pstat("age_years")` years ($SD = `r pstat("age_years", "sd")`$, range
 `r pstat("age_years", "vmin", 0)`--`r pstat("age_years", "vmax", 0)`).`r minors_note()`
@@ -3392,171 +3393,54 @@ notch filter. The 131 Hz anti-aliasing low-pass is a causal acquisition filter, 
 imposes no phase distortion of the kind that motivates the offline filter choices set out
 below.
 
-Three channel counts appear in what follows, and they refer to different things, so we
-set them out once. Thirty-two electrodes were recorded. Two of them, TP9 and TP10, become
-the offline linked-mastoid reference and are therefore not analysed as signals. FCz served
-as the online reference and is recovered as a channel when the data are re-referenced. The
-remaining 30 electrodes are the ones assigned to the nine analysis regions, so they are
-what the region-averaged amplitude models use and the electrodes from which the scalp maps are estimated.
-The decoder ignores the region map and takes every EEG channel available in
-all contributing sessions, which is those 30 plus the recovered FCz, giving 31 features.
-The LiveAmp's three accelerometer traces (`x_dir`, `y_dir`, `z_dir`) are movement signals,
-not brain signals, and are excluded throughout. The Session 2 exports additionally retain
-TP9, TP10 and the accelerometer channels, whereas the Session 3, 4 and 6 exports do not,
-which is why the decoder uses only the channels common to every session. Offline, in
-BrainVision Analyzer, the data were re-referenced to the mean of the two mastoids, with FCz
-recovered, and then band-pass filtered with zero-phase-shift (forward and reverse)
-Butterworth IIR filters, high-pass 0.1 Hz and low-pass 30 Hz, each specified in Analyzer as
-fourth order. Analyzer realises that specification as a second-order filter applied
-forwards and then backwards, so the combined zero-phase response is the fourth-order one,
-falling off at 24 dB per octave. A scripted reconstruction of the processing chain
-reproduced Analyzer's exported data to the precision of the export only under that
-reading. No notch filter was applied
-offline. Filtering preceded ocular correction, so the independent component analysis was
-trained on the same 0.1 Hz high-passed data that the analyses themselves use. It was
-computed on each whole recording, leaving out intervals marked as bad during raw-data
-inspection, and components were selected semi-automatically. In Sessions 3, 4 and 6, TP9 and
-TP10 had been discarded at re-referencing, so the decomposition used the 30 remaining
-electrodes (29 in one Session 3 recording in which CP2 had been interpolated). In Session 2
-it used 32 electrodes, the 30 scalp electrodes and TP9 and TP10. The recovered FCz passed
-through it unchanged in every session.
+Offline, in BrainVision Analyzer, the data were re-referenced to the mean of the two mastoid
+electrodes (TP9 and TP10), with the online reference (FCz) recovered as a channel, and
+filtered with zero-phase Butterworth filters (high-pass 0.1 Hz, low-pass 30 Hz, 24 dB per
+octave) without a notch filter. Ocular artefacts were then corrected by independent
+component analysis, computed on each whole recording without the intervals marked as bad
+during inspection, with components selected semi-automatically. The 30 scalp electrodes
+assigned to the nine analysis regions enter the amplitude models and the scalp maps. The
+decoder takes those 30 electrodes and FCz, the 31 EEG channels exported at every session.
+The amplifier's three accelerometer channels are excluded throughout.
+@apx-eeg-processing sets out the channel sets, the filters and the ocular correction in
+full.
 
-In Session 2, the re-referencing step also included the online reference in the average,
-so those recordings were exported against the mean of TP9, TP10 and a zero-valued FCz
-instead of against the mean of the mastoids, and TP9 and TP10 were kept. We brought them to
-the reference of the other sessions offline, as each export was read. Subtracting a sixth of
-the sum of the exported TP9 and TP10 from each scalp electrode re-references the ocularly
-corrected scalp data to the ocularly corrected mastoids, an identity that holds on the
-exports to their precision. FCz bypassed the ocular correction, so 1.5 times its exported
-value is the linked-mastoid FCz exactly. Against a linked-mastoid branch that the
-analyst had built, but not exported, in one participant's Session 2 history, the correction
-was four times more accurate than a simpler alternative that adds half of the exported FCz
-to every channel. That alternative is exact before ocular correction but not after it, and
-it was applied in an earlier version of these analyses. Without any correction, the Session 2
-grammaticality effects in four recordings rebuilt from the raw data would have been
-displaced by up to 2.3 µV relative to the other sessions.
-
-Owing to a processing oversight, the Session 3 recordings of nine participants were
-high-pass filtered at 1 Hz rather than 0.1 Hz. The archived Analyzer histories show a single
-1 Hz filter node from which their exports descend, and a scripted rebuild of those exports
-from the raw recordings reproduces them only at 1 Hz. A 1 Hz high-pass is a documented
+An audit of the archived processing histories and exports found three faults, set out in
+full in @apx-eeg-processing. First, the Session 2 recordings had been exported against a
+reference that included the online reference, and they were brought to the linked-mastoid
+reference of the other sessions as each export was read. Second, owing to a processing
+oversight, the Session 3 recordings of nine participants had been high-pass filtered at
+1 Hz, where every other recording was filtered at 0.1 Hz. A 1 Hz high-pass is a documented
 generator of artefacts in this kind of paradigm [@tanner2015; @widmann2015], so the 1 Hz
-data enter no analysis. The nine recordings were instead reprocessed from the raw data under a
-protocol fixed before any reprocessed output was inspected. A scripted reconstruction of the
-archived processing first reproduced every one of their 1 Hz exports to within the rounding
-of the export (root-mean-square error below 0.0004 µV), and only then was the high-pass
-cutoff changed to 0.1 Hz, with every other step and every retained trial kept as archived.
-The reprocessed data enter every fitted ERP model, the decoding and the ERP
-displays.`r misfilter_status()` A robustness analysis fixed in the same protocol refits the
-ERP models and the confirmatory decoding without them. It can qualify a primary result but
-not create one. The decision rests on the filter setting itself and on nothing observed in
-these participants' data, so it is not results-contingent. The argument is set out in
-@apx-analytic-decisions-in-detail. `r misfilter_share_sentence()`
+data enter no analysis. Under a protocol fixed before any reprocessed output was
+inspected, the nine recordings were reprocessed from the raw data at 0.1 Hz, with every
+other step and every retained trial kept as archived, and the reprocessed data enter every
+fitted ERP model, the decoding and the ERP displays.`r misfilter_status()`
+`r misfilter_share_sentence()` The decision rests on the filter setting and on nothing
+observed in these participants' data. Third, three exports did not contain the
+participant-session they were named for. Under the same protocol, two that had been
+segmented at the event times of another recording were re-segmented at their own events,
+and the third, a copy of another participant's recording, is excluded from every EEG
+analysis. A robustness analysis fixed in the protocol refits the ERP models and the
+confirmatory decoding without the reprocessed and recovered records. It can qualify a
+primary result but not create one. The accuracy models retain all of these sessions,
+because neither the filter nor the segmentation bears on the judgement logs.
 
-Every exported trial was then traced to its source recording through the export's time
-stamps and the processing history, and every export was checked for a stimulus-locked
-response. Three exports failed, and each failure was confirmed on the EEG itself. The
-Session 3 export of one participant is a second copy of another participant's Session 3
-recording. The Session 6 export of a second participant was segmented at the event times of
-that participant's Session 4 recording, and the Session 2 export of a third participant at
-the event times of a recording other than the one archived. The epochs of the last two are
-not time-locked to any stimulus and show no evoked response. None of the three exports
-measures the participant-session it is named for. The same protocol allows a misaligned
-record to be recovered only if its archived processing decisions were made on the
-participant's own recording, which it tests by first reproducing the legacy export from that
-recording. The two misaligned records passed: each export was reproduced from the
-participant's own archived recording and the event markers its processing history carries,
-to the same precision as the filter reconstruction, so only the event markers had come from
-another recording. Each record was then re-segmented at its own events by the trigger rule
-described below, inside the stretch of recording the analyst had processed and inspected,
-with every epoch that overlaps a marked bad interval dropped and no manual epoch removal
-carried over. The recovered records enter the primary analysis, and the robustness analysis
-drops them together with the nine reprocessed ones. The duplicated Session 3 export cannot be
-recovered, because none of its processing decisions was made on that participant's
-recording, so it is excluded from every EEG analysis. The accuracy models retain all of these
-sessions, because neither the filter nor the segmentation bears on the judgement logs.
-
-Each critical word was marked by four serial-port triggers sent in succession as the word
-was drawn: the word identity, which marks word onset, then the sentence identity, the
-grammatical property and the grammaticality condition. After ocular correction, each record
-was segmented in two steps. The first step cut 1,200 ms epochs beginning 120 ms before the
-property trigger, and these were screened semi-automatically: epochs containing a voltage
-step above 30 µV/ms, a range above 100 µV within 200 ms or activity below 0.5 µV within
-100 ms were flagged, and the operator reviewed the flagged epochs, removing some and keeping
-most. The second step cut 1,200 ms epochs beginning 130 ms before the condition trigger, and
-kept an epoch only if it lay wholly within a retained first-step epoch. That holds only when
-the condition trigger fell exactly five samples after the property trigger. The triggers had
-a nominal spacing of 10 ms, but the realised spacing averaged about 10.7 ms, so at 500 Hz
-the two triggers were six samples apart for about a third of critical words, and those
-words yielded no epoch. An audit of the behavioural logs, marker files, processing histories
-and exports of every participant-session traced each loss to its cause: in the processing
-histories, `r aud("events_history_lag_not5")` of the `r aud("events_history")` critical-word
-events had an interval other than five samples, and none of them reached an export, whereas
-`r aud("epochs_removed")` first-step epochs were removed on review, every one of them flagged
-by the criteria (`r aud("epochs_flagged")` were flagged in all). The share of words kept by
-the trigger rule ranged from `r aud("lag5_share_recording_min")`% to
-`r aud("lag5_share_recording_max")`% across recordings, mainly with how quickly the stimulus
-computer sent the triggers. Within recordings, loss was unrelated to grammaticality (odds of
-losing an ungrammatical rather than a grammatical trial
+Each critical word was marked by four serial-port triggers, and the segmentation kept a
+word only when the trigger of its grammaticality condition followed the trigger of its
+grammatical property by exactly five samples, the nominal 10 ms. The realised spacing
+averaged about 10.7 ms, so about a third of critical words failed that rule and yielded no
+epoch. Epochs were also screened semi-automatically for artefacts, and the operator removed
+some of those flagged. Within recordings, trial loss was unrelated to grammaticality (odds
+ratio for losing an ungrammatical against a grammatical trial
 `r aud("or_loss_ungrammatical_vs_grammatical", 2)`,
-`r aud_ci("or_loss_ungrammatical_vs_grammatical")`), response accuracy and item, and only
-weakly and inconsistently related to response time and trial position, so it lowers
-precision without favouring either side of the grammaticality contrast. It was not
-perfectly even across groups and sessions, however. The largest imbalance was in the
-Mini-English group at Session 6, where grammatical retention fell below ungrammatical
-retention for every property, by `r aud("s6_me_gap_gender_pp", 1, abs = TRUE)`,
-`r aud("s6_me_gap_dom_pp", 1, abs = TRUE)` and `r aud("s6_me_gap_voa_pp", 1, abs = TRUE)`
-percentage points of the 48 presented trials for gender agreement, differential object
-marking and verb--object number agreement, and by `r aud("s6_me_gap_mean_pp", 1, abs = TRUE)`
-points on average (odds ratio `r aud("s6_me_or_loss_ungrammatical_vs_grammatical", 2)`,
-`r aud_ci("s6_me_or_loss_ungrammatical_vs_grammatical")`). A segmentation tolerant of one
-sample of trigger jitter would have kept `r aud("tolerant_trials_ratio", 1)` times as many
-trials, but projected onto the trial-level structure of the ERP models it would have narrowed
-the interval of the gender-agreement grammaticality $\times$ language term by only
-`r aud("gl_narrowing_trialdep_pct_min")`--`r aud("gl_narrowing_trialdep_pct_max")`%, so the
-recordings were not re-exported. Differential trial loss between the compared conditions would make a
-grammaticality effect partly a difference in measurement precision and only partly one in
-brain response, so retention is reported per condition. On average, `r erp_ret("mean")` of the 48 presented
-trials were retained per modelled cell ($SD = `r erp_ret("sd")`$), so
-`r erp_ret("pct_discarded")`% were not retained. These retention figures are counted from the
-single-trial data the models were fitted to, after every exclusion and with the reprocessed
-and recovered records as analysed. @tbl-retention-trials gives the full per-condition
-breakdown, averaged over the two groups. Averaged over properties and sessions as well, a
-participant retained `r ret_by_gram("Grammatical")` of the 48 grammatical trials and
-`r ret_by_gram("Ungrammatical")` of the 48 ungrammatical ones, a difference of
-`r ret_gram_gap()` trials. Epoch time is labelled from $-100$ to $1098$ ms relative
-to word onset on the assumption of the nominal trigger spacing; relative to the recorded
-word-identity trigger, the labels understate elapsed time by
-`r aud("label_offset_mean_ms", 1)` ms on average and by at most
-`r aud("label_offset_max_ms")` ms, which is negligible for window mean amplitudes. The audit's
-scripts and the tables these figures are read from are in the project repository
-(`paper_1_transfer/audit/`).
-
-The observed elapsed duration of each home task and of each phase of the laboratory
-sessions is shown in @fig-home-task-duration and @fig-lab-phase-duration. These are
-descriptive timing checks, not additional outcomes: home-task duration runs from the
-first to the last Gorilla event for each participant and task, whereas lab-phase duration
-uses the OpenSesame phase markers and the final event in a phase when the next phase was
-recorded in a separate export.
-`r les_task_duration_median_text(task_duration_home, task_duration_lab)`
-
-```{r}
-#| label: fig-home-task-duration
-#| fig-cap: "Duration of the Home Cognitive Tasks by Session"
-#| apa-note: "Points are participants, and each box summarises their durations for one task and session: the thick line is the median, the box spans the interquartile range, and the whiskers reach the most extreme duration within 1.5 times the interquartile range of the box, computed on the logarithmic scale of the vertical axis. Duration is the elapsed time from the first to the last raw Gorilla event, so it includes instructions, practice and test material when those events are present in the export. Session 1 is the baseline and Session 5 the post-training session. Durations longer than 100 min, each produced by a multi-hour idle gap in the export, lie beyond the top of the axis; a triangle marks them, with their number beside it, and they are included in the box statistics. Participants without a linked enrolled-participant key are excluded. ASRT = alternating serial reaction time."
-#| fig-width: 6.5
-#| fig-height: 2.6
-les_task_duration_home_plot(task_duration_home, base_size = LES_FIG_BASE_SIZE)
-```
-
-```{r}
-#| label: fig-lab-phase-duration
-#| fig-cap: "Duration of the Laboratory-Session Phases"
-#| apa-note: "Points are participants, and each box summarises their durations for one phase and session: the thick line is the median, the box spans the interquartile range, and the whiskers reach the most extreme duration within 1.5 times the interquartile range of the box, computed on the logarithmic scale of the vertical axis. A phase runs from its recorded start marker to the next phase's start marker or, when the next phase was exported separately, to the last event of the phase. Pretraining was not recorded at Session 4, and only the experiment phase was recorded at Session 6, so those sessions are absent from the other panels. Sessions 2, 3 and 4 are training sessions, one week apart, and Session 6 is the retention session, about four months after Session 4 without exposure. Sessions are equally spaced on the horizontal axis, which is therefore not proportional to elapsed time."
-#| fig-width: 6.5
-#| fig-height: 2.6
-les_task_duration_lab_plot(task_duration_lab, base_size = LES_FIG_BASE_SIZE)
-```
+`r aud_ci("or_loss_ungrammatical_vs_grammatical")`), so it lowers precision without
+favouring either side of the grammaticality contrast, although it was not perfectly even
+across groups and sessions (@apx-eeg-processing). On average, `r erp_ret("mean")` of the 48
+presented trials were retained per modelled cell ($SD = `r erp_ret("sd")`$), and averaged
+over properties and sessions a participant retained `r ret_by_gram("Grammatical")`
+grammatical and `r ret_by_gram("Ungrammatical")` ungrammatical trials of 48
+(@tbl-retention-trials).
 
 For each retained trial, we computed the mean amplitude in three theoretically
 motivated latency windows, 200--500 ms (the LAN/early-negativity range),
@@ -3874,7 +3758,7 @@ finds the magnitude of the P600 to vary widely across samples, @kim2024).
 Prior means therefore encode only sign and a regularised magnitude, and their influence is
 bounded by deliberately wide standard deviations. Prior
 predictive simulation confirmed that the priors imply amplitude and accuracy distributions
-that encompass the observed data (@fig-priorpc). Every model in the grid, under both
+that encompass the observed data (@fig-priorpc in @apx-prior-specifications). Every model in the grid, under both
 random-effect structures, and every accuracy model was also refitted on the same data,
 as a sensitivity analysis, under the former weakly informative priors of
 $\mathcal{N}(0, 1)$ and $\mathcal{N}(0, 1.5)$, and the estimates were essentially
@@ -3894,74 +3778,6 @@ The credible effect whose interval lies closest to zero (gender agreement, gramm
 $\times$ session, midline 400--900 ms) is
 `r report_effect("erp_gender_agreement_400_900_midline_weakprior_itemslope", "z_recoded_grammaticality:z_recoded_session")`
 under the weak priors, so its credibility does not depend on them.
-
-```{r}
-#| include: false
-# The prior predictive check, drawn here from the two tables that
-# scripts/03b_export_prior_predictive.R writes (hpc/03b_prior_predictive.slurm): the
-# kernel densities of the observed amplitudes and of each dataset simulated from the
-# priors, over the displayed range, and a one-row record of the run. Until 26 October 2026
-# the figure was a bayesplot PNG that only the fitting script could redraw. The note's
-# numbers come from the record, so they cannot outlive a rerun.
-.ppc_tbl  <- .read_csv_if(paper1_results("_prior_predictive_check.csv"))
-.ppc_meta <- .read_csv_if(paper1_results("_prior_predictive_check_meta.csv"))
-priorpc_note <- function() {
-  m <- .ppc_meta
-  ok <- !is.null(m) && nrow(m) == 1L &&
-    all(c("ndraws", "n_obs", "x_max", "abs_q99", "share_within") %in% names(m))
-  paste0(
-    "The model is subject--verb gender agreement, 400--900 ms, midline, with its informative ",
-    "priors and the maximal random-effect structure. ",
-    if (ok) sprintf("Grey lines are the densities of %d datasets simulated from the priors alone, with the likelihood switched off, and the black line is that of the %s observed single-trial amplitudes, z-scored within participant. ",
-                    as.integer(m$ndraws), format(m$n_obs, big.mark = ","))
-    else "Grey lines are the densities of datasets simulated from the priors alone, with the likelihood switched off, and the black line is that of the observed single-trial amplitudes, z-scored within participant. ",
-    "Each density is a Gaussian kernel estimate. The horizontal axis is amplitude in ",
-    "within-participant standard deviations and the vertical axis is density. The prior ",
-    "predictive distribution comfortably encompasses the observed data, so the priors are not ",
-    "in conflict with it. ",
-    if (ok) sprintf("The horizontal axis is limited to %s standard deviations either side of zero, which holds %s%% of the simulated values. Wide priors on a standardised scale are meant to reach far: 1%% of the simulated values lie beyond %s, and on that range the observed density would collapse to a spike at zero. ",
-                    format(m$x_max), apa_num(100 * m$share_within, digits = 0),
-                    apa_num(m$abs_q99, digits = 0))
-    else "",
-    "The check therefore establishes that the priors generate data of a plausible order of ",
-    "magnitude, not that they are tightly calibrated to the observed distribution.")
-}
-```
-
-```{r}
-#| label: fig-priorpc
-#| fig-cap: "Prior Predictive Check for a Representative ERP Model"
-#| apa-note: !expr priorpc_note()
-#| fig-width: 6.5
-#| fig-height: !expr if (!is.null(.ppc_tbl)) 3.2 else 1
-# Without the else branch, a checkout that lacks the tables emits nothing at all and the
-# cross-reference in the text above renders as a dangling "?@fig-priorpc".
-if (!is.null(.ppc_tbl)) {
-  .obs <- .ppc_tbl[.ppc_tbl$series == "observed", , drop = FALSE]
-  .pri <- .ppc_tbl[.ppc_tbl$series == "prior", , drop = FALSE]
-  # Direct labels in place of a key, as in the other figures: the observed curve beside its
-  # peak, and the simulated datasets above their band on the right.
-  .pk <- .obs[which.max(.obs$density), , drop = FALSE]
-  .bx <- 0.55 * max(.ppc_tbl$x)
-  .by <- max(.pri$density[abs(.pri$x - .bx) <= diff(range(.ppc_tbl$x)) / 100])
-  ggplot() +
-    geom_line(data = .pri, aes(x, density, group = draw), colour = "grey75", linewidth = 0.25) +
-    geom_line(data = .obs, aes(x, density), colour = "#000000", linewidth = 2 * LES_LWD) +
-    annotate("text", x = .pk$x + 0.6, y = 0.9 * .pk$density, label = "Observed amplitudes",
-             hjust = 0, colour = LES_INK) +
-    annotate("text", x = .bx, y = .by + 0.04 * .pk$density, label = "Simulated from the priors",
-             hjust = 0.5, vjust = 0, colour = LES_INK) +
-    # True minus signs on the axis, as in the other figures, and a y range that starts at
-    # zero so that its tick is labelled (the smallest density is a hair above zero).
-    scale_x_continuous(breaks = seq(-8, 8, 2), labels = les_lab_num,
-                       expand = expansion(mult = 0.01)) +
-    scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.04))) +
-    labs(x = "Single-trial amplitude (within-participant SD units)", y = "Density") +
-    les_theme(grid = "y")
-} else {
-  les_placeholder("Prior predictive check pending its export (scripts/03b_export_prior_predictive.R)")
-}
-```
 
 ### Sampler settings and convergence
 
@@ -4112,62 +3928,24 @@ family (the clusters of each property's pooled overall time-course), not
 preregistered confirmation. On a minor point of adherence, a third, ancillary violation
 type was recorded per property but, as noted above, is not analysed here.
 
-Several decisions were made after results had been inspected, and we label them as such.
-First, peak decoding accuracies are quoted on the post-stimulus axis, a restriction adopted
-once the pre-stimulus interval was found not to be at chance for differential object
-marking. The pre-stimulus interval is retained and reported alongside as a negative control.
-Second, the temporal-generalisation and cross-property analyses were reclassified as
-descriptive after it became clear that no null distribution had been computed for them.
-Third, the judgement models were first read with their grammaticality terms as
-discrimination. We later recognised that, with accuracy as the response, those terms index
-response bias (see *Signal-detection reading of the judgement models*), and the behavioural
-results are reported in signal-detection terms throughout. The models themselves were not
-changed. The refit adding a by-participant slope for the change in bias was specified at
-the same point, as a sensitivity analysis. Fourth, an audit of the archived EEG processing
-histories found five Session 3 recordings, beyond the four already excluded, that had been
-filtered at 1 Hz. All nine were reprocessed at 0.1 Hz under a protocol fixed before any
-reprocessed output was inspected, and the protocol's robustness analysis refits the ERP
-models without them (see *EEG acquisition and single-trial ERP quantification*). The same
-audit found three exports that do not contain the participant-session they are named for, of
-which two were recovered under that protocol and the third is excluded. It also found that
-the Session 2 recordings had been re-referenced differently from the
-others, which we corrected, and identified the participant trained in the wrong miniature
-language at Session 2, who is excluded (see *Participants*). All of these decisions rest on
-how the data were collected or processed, not on the values of the data. Fifth, the Introduction's statement of what the transfer accounts
-predict was revised after the results were known, when it became clear that the lexical
-and structural differences between the two miniature languages do not separate the
-accounts as the original framing assumed. The revised statement sets out the predictions
-each account makes for the design as it was run, including those our results contradict.
-Sixth, the ERP models first entered each trial once per electrode cluster. A check of their
-residual structure after the first fits showed that one trial's observations across
-clusters were correlated, so those models overstated the precision of the trial-level
-terms, and the models were respecified with one observation per trial per macroregion and
-a by-participant slope
-for the grammaticality $\times$ session interaction (see *Model structure*). The change was
-made on statistical grounds and before the Bayesian models were refitted. In frequentist
-(lme4) fits of the same data, it widened the intervals of the language-conditioned terms,
-which the earlier specification had reported as credible in several cells. In the respecified
-models, fitted to the corrected sample, no language-conditioned term is credible in any
+Eight decisions were taken after results had been inspected, and
+@apx-analytic-decisions-in-detail sets out each with its reason and timing. Two concern
+the decoding analyses: peak accuracies are quoted on the post-stimulus axis, and the
+temporal-generalisation and cross-property analyses were reclassified as descriptive. A
+third narrowed the false-discovery-rate family of the decoding analyses to each property's
+pooled time-course. Two concern the models. The judgement models' grammaticality terms are
+read as response bias, and the ERP models were respecified with one observation per trial
+per macroregion and a by-participant slope for the grammaticality $\times$ session
+interaction, after which no language-conditioned term was credible in any
 cell.`r cred_cells_guard("z_recoded_grammaticality:z_recoded_mini_language", character(0))``r cred_cells_guard("z_recoded_grammaticality:z_recoded_session:z_recoded_mini_language", character(0))`
-Seventh, the false-discovery-rate family of the decoding analyses was narrowed in July 2026
-to the clusters of each property's pooled time-course, after a run under a wider family that
-also spanned the session-resolved breakdowns had been inspected. Correcting across those
-nested re-analyses of the same trials leaves the number of hypotheses undefined (see
-@apx-analytic-decisions-in-detail). The second layer itself was kept, after the corrected
-sample's results were seen, as it had been specified, and the clusters that pass the first
-layer alone are reported beside it. Eighth, the judgements were first analysed under a
-reaction-time screen carried over from the project's earlier preprocessing. After the
-accuracy models had been fitted both with and without it, we examined what the screen
-removes. It removes the most and the least accurate judgements, and a larger share of the
-Mini-English group's judgements than of the Mini-Norwegian group's (see
-*Grammaticality-judgement task*). We therefore stopped applying it. The fits with it are
-reported as a sensitivity analysis, and the results that only one of the two fits supports
-are graded as suggestive (see *Strength of evidence*). The refits on every judgement with the
-other random-effect structures, priors and covariate were run after this decision. In the
-refit that adds a by-participant slope for the change in bias, the gender-agreement criterion
-difference was credible `r sdt_language_clause_model("criterion", "_maxranef")`, which is why
-that difference is graded as suggestive.
-None of these decisions creates a new test of the paper's claims.`r decode_status_transparency()`
+Two concern the data: the corrections to the EEG records described under *EEG acquisition
+and single-trial ERP quantification*, together with the exclusion of the participant
+trained in the wrong miniature language, and the reaction-time screen on the judgements,
+which we stopped applying. The last revised the Introduction's statement of what the
+transfer accounts predict, once it was clear that the lexical and structural differences
+between the two miniature languages do not separate the accounts as the original framing
+assumed. None of these decisions creates a new test of the paper's
+claims.`r decode_status_transparency()`
 
 The preregistration planned data collection at two sites, in Norway and Spain. The
 present analyses concern only the Norwegian cohort (first-language Norwegian,
@@ -4281,7 +4059,11 @@ credible for any property: the grammaticality $\times$ language interaction was 
 grammaticality $\times$ session $\times$ language interaction in
 `r cred_cells("z_recoded_grammaticality:z_recoded_session:z_recoded_mini_language")`. The
 same terms are credible, with the same signs, when the reprocessed and recovered records are
-left out (@tbl-robustness).`r cred_agree_guard("_exclreproc_itemslope", "_itemslope")` The condition averages are shown for each miniature-language
+left out (@tbl-robustness).`r cred_agree_guard("_exclreproc_itemslope", "_itemslope")` Refitted without
+the by-item grammaticality slope, the grid yields the same credible cells for every
+grammaticality term but one, the early lateral grammaticality $\times$ language cell for
+differential object marking described below
+(@apx-analytic-decisions-in-detail).`r cred_agree_guard("", "_itemslope", differ = "z_recoded_grammaticality:z_recoded_mini_language")` The condition averages are shown for each miniature-language
 group in @fig-erp-waveforms, the two groups' difference waves in
 @fig-erp-difference-groups, and the scalp distribution of the effect in each group and
 window in @fig-erp-topography.
@@ -4555,8 +4337,8 @@ grammaticality $\times$ session $\times$ language,
 `r cred_cells("z_recoded_grammaticality:z_recoded_session:z_recoded_mini_language", "differential_object_marking")`).
 The grammaticality $\times$ language interaction came closest in the early lateral window
 (`r report_effect("erp_differential_object_marking_200_500_lateral", "z_recoded_grammaticality:z_recoded_mini_language")`),
-where it is credible under the simpler random-effect structure (see *Dependence on the
-by-item random-effect structure*).
+where it is credible under the simpler random-effect structure
+(@apx-analytic-decisions-in-detail).
 
 ### Verb--object number agreement
 
@@ -4754,22 +4536,6 @@ if (!is.null(ediff) && !is.null(elec_xy) && requireNamespace("mgcv", quietly = T
   les_placeholder("Group-separated scalp topography pending the updated per-electrode extraction")
 }
 ```
-
-### Dependence on the by-item random-effect structure
-
-Everything above comes from the maximal structure, with crossed by-participant and
-by-item random effects each carrying a grammaticality slope. Refitting the whole grid
-without the by-item grammaticality slope changes almost nothing. At the median, the
-grammaticality main effect's intervals under the maximal structure are
-`r itemslope_width_ratio("z_recoded_grammaticality")` times their width without the slope,
-and the same cells are credible under both structures for every grammaticality term but
-one. That one is the grammaticality $\times$ language interaction for differential object
-marking in the early lateral window, credible without the by-item slope
-(`r report_effect("erp_differential_object_marking_200_500_lateral", "z_recoded_grammaticality:z_recoded_mini_language", exact = TRUE)`)
-and just short of credibility with it, as reported
-above.`r cred_agree_guard("", "_itemslope", differ = "z_recoded_grammaticality:z_recoded_mini_language")`
-No conclusion here rests on that cell. The comparison is set out in full in
-@apx-analytic-decisions-in-detail.
 
 ## Retention (Session 4 to Session 6)
 
@@ -5638,77 +5404,97 @@ University of Oxford, on which the models were fitted.
 
 {{< pagebreak >}}
 
-# Analytic decisions in detail {#apx-analytic-decisions-in-detail}
+# Task and session durations {#apx-durations}
 
-This appendix sets out the reasoning behind three analytic choices that the Method states
-but does not argue in full: the retention of the by-item grammaticality slope in the ERP
-models, the treatment of the recordings filtered at 1 Hz and of the mislabelled exports, and
-the definition of the false-discovery-rate correction family for the decoding analyses. It
-also reports a check on the trials that the segmentation's trigger rule discards.
+The observed elapsed duration of each home task and of each phase of the laboratory
+sessions is shown in @fig-home-task-duration and @fig-lab-phase-duration. These are
+descriptive timing checks, not additional outcomes: home-task duration runs from the
+first to the last Gorilla event for each participant and task, whereas lab-phase duration
+uses the OpenSesame phase markers and the final event in a phase when the next phase was
+recorded in a separate export.
+`r les_task_duration_median_text(task_duration_home, task_duration_lab)`
 
-## The by-item grammaticality slope
+```{r}
+#| label: fig-home-task-duration
+#| fig-cap: "Duration of the Home Cognitive Tasks by Session"
+#| apa-note: "Points are participants, and each box summarises their durations for one task and session: the thick line is the median, the box spans the interquartile range, and the whiskers reach the most extreme duration within 1.5 times the interquartile range of the box, computed on the logarithmic scale of the vertical axis. Duration is the elapsed time from the first to the last raw Gorilla event, so it includes instructions, practice and test material when those events are present in the export. Session 1 is the baseline and Session 5 the post-training session. Durations longer than 100 min, each produced by a multi-hour idle gap in the export, lie beyond the top of the axis; a triangle marks them, with their number beside it, and they are included in the box statistics. Participants without a linked enrolled-participant key are excluded. ASRT = alternating serial reaction time."
+#| fig-width: 6.5
+#| fig-height: 2.6
+les_task_duration_home_plot(task_duration_home, base_size = LES_FIG_BASE_SIZE)
+```
 
-The reason for keeping the by-item grammaticality slope is that dropping it would bias the
-test in the direction of the hypothesis. @barr2013 show that omitting random-effect
-structure that is present in the population inflates the Type I error rate. They add that,
-for within-items manipulations specifically, an intercept-only by-item structure can inflate
-it severely, whatever method is used to obtain $p$-values or intervals. Grammaticality is a
-within-item manipulation here, so an item term carrying only an intercept and a session
-slope is exactly that case for the effect under test.
+```{r}
+#| label: fig-lab-phase-duration
+#| fig-cap: "Duration of the Laboratory-Session Phases"
+#| apa-note: "Points are participants, and each box summarises their durations for one phase and session: the thick line is the median, the box spans the interquartile range, and the whiskers reach the most extreme duration within 1.5 times the interquartile range of the box, computed on the logarithmic scale of the vertical axis. A phase runs from its recorded start marker to the next phase's start marker or, when the next phase was exported separately, to the last event of the phase. Pretraining was not recorded at Session 4, and only the experiment phase was recorded at Session 6, so those sessions are absent from the other panels. Sessions 2, 3 and 4 are training sessions, one week apart, and Session 6 is the retention session, about four months after Session 4 without exposure. Sessions are equally spaced on the horizontal axis, which is therefore not proportional to elapsed time."
+#| fig-width: 6.5
+#| fig-height: 2.6
+les_task_duration_lab_plot(task_duration_lab, base_size = LES_FIG_BASE_SIZE)
+```
 
-@matuschek2017 argue the other side: a maximal model can cost power, and they recommend
-reducing to a structure the data support. We report the maximal structure nonetheless, for
-two reasons. Their argument is that a maximal structure the data do not support costs power, a
-result they establish in simulations of models that converge, so it does not turn on
-convergence failure. They themselves note that maximal models usually do converge when
-fitted in a Bayesian framework such as Stan, while explicitly leaving open whether
-fitting overparameterised maximal models makes sense there. Every cell of our reported
-grid converged under the maximal structure, on the same criteria as under the reduced one.
-The retention-free refits are diagnosed separately in @apx-convergence-diagnostics, where
-any fit that missed a criterion is marked. We also fit the whole grid a second time without the
-by-item grammaticality slope, so a reader can see which conclusions depend on it. That
-comparison follows.
+# EEG processing and data checks {#apx-eeg-processing}
 
-## Sensitivity to the by-item grammaticality slope
+This appendix describes the EEG channels and their processing in full, and the checks of
+the archived processing behind the corrections summarised in the Method: the Session 2
+reference, the recordings filtered at 1 Hz, the mislabelled exports and the trials lost to
+the segmentation's trigger rule.
 
-To show what the maximal structure buys, we refitted the whole grid without the by-item
-grammaticality slope, the structure a design in which grammaticality varied only within
-participants would have justified. `r struct_conv_sentence()`
+## Channels, filters and ocular correction
 
-In these data, the choice matters little. Posterior medians barely move between the two
-structures, and at the median the maximal structure's intervals are
-`r itemslope_width_ratio("z_recoded_grammaticality")` times the simpler structure's width
-for the grammaticality main effect and `r itemslope_width_ratio()` times for the
-grammaticality $\times$ session $\times$ language interaction. The credible cells are the
-same under both for the grammaticality main effect
-(`r cred_cells("z_recoded_grammaticality", structure = "itemslope")` cells under the
-maximal structure against `r cred_cells("z_recoded_grammaticality", structure = "base")`
-without the slope), for the grammaticality $\times$ session interaction
-(`r cred_cells("z_recoded_grammaticality:z_recoded_session", structure = "itemslope")`
-against `r cred_cells("z_recoded_grammaticality:z_recoded_session", structure = "base")`)
-and for the three-way interaction
-(`r cred_cells("z_recoded_grammaticality:z_recoded_session:z_recoded_mini_language", structure = "itemslope")`
-against
-`r cred_cells("z_recoded_grammaticality:z_recoded_session:z_recoded_mini_language", structure = "base")`).
-The one difference is in the grammaticality $\times$ language interaction for differential
-object marking in the early lateral window, which is credible without the by-item slope
-(`r report_effect("erp_differential_object_marking_200_500_lateral", "z_recoded_grammaticality:z_recoded_mini_language", exact = TRUE)`)
-and falls just short of credibility with it
-(`r report_effect("erp_differential_object_marking_200_500_lateral", "z_recoded_grammaticality:z_recoded_mini_language")`),
-so that the count is
-`r cred_cells("z_recoded_grammaticality:z_recoded_mini_language", structure = "itemslope")`
-cells against
-`r cred_cells("z_recoded_grammaticality:z_recoded_mini_language", structure = "base")`.`r cred_agree_guard("", "_itemslope", differ = "z_recoded_grammaticality:z_recoded_mini_language")`
-No conclusion rests on that cell. By-item variability in the grammaticality response is
-therefore small in these data, and the case for the maximal structure rests on the argument
-of the previous section, not on what it changes here.
+Three channel counts appear in the Method, and they refer to different things, so we
+set them out once. Thirty-two electrodes were recorded. Two of them, TP9 and TP10, become
+the offline linked-mastoid reference and are therefore not analysed as signals. FCz served
+as the online reference and is recovered as a channel when the data are re-referenced. The
+remaining 30 electrodes are the ones assigned to the nine analysis regions, so they are
+what the region-averaged amplitude models use and the electrodes from which the scalp maps are estimated.
+The decoder ignores the region map and takes every EEG channel available in
+all contributing sessions, which is those 30 plus the recovered FCz, giving 31 features.
+The LiveAmp's three accelerometer traces (`x_dir`, `y_dir`, `z_dir`) are movement signals,
+not brain signals, and are excluded throughout. The Session 2 exports additionally retain
+TP9, TP10 and the accelerometer channels, whereas the Session 3, 4 and 6 exports do not,
+which is why the decoder uses only the channels common to every session. Offline, in
+BrainVision Analyzer, the data were re-referenced to the mean of the two mastoids, with FCz
+recovered, and then band-pass filtered with zero-phase-shift (forward and reverse)
+Butterworth IIR filters, high-pass 0.1 Hz and low-pass 30 Hz, each specified in Analyzer as
+fourth order. Analyzer realises that specification as a second-order filter applied
+forwards and then backwards, so the combined zero-phase response is the fourth-order one,
+falling off at 24 dB per octave. A scripted reconstruction of the processing chain
+reproduced Analyzer's exported data to the precision of the export only under that
+reading. No notch filter was applied
+offline. Filtering preceded ocular correction, so the independent component analysis was
+trained on the same 0.1 Hz high-passed data that the analyses themselves use. It was
+computed on each whole recording, leaving out intervals marked as bad during raw-data
+inspection, and components were selected semi-automatically. In Sessions 3, 4 and 6, TP9 and
+TP10 had been discarded at re-referencing, so the decomposition used the 30 remaining
+electrodes (29 in one Session 3 recording in which CP2 had been interpolated). In Session 2
+it used 32 electrodes, the 30 scalp electrodes and TP9 and TP10. The recovered FCz passed
+through it unchanged in every session.
+
+## The Session 2 reference
+
+In Session 2, the re-referencing step also included the online reference in the average,
+so those recordings were exported against the mean of TP9, TP10 and a zero-valued FCz
+instead of against the mean of the mastoids, and TP9 and TP10 were kept. We brought them to
+the reference of the other sessions offline, as each export was read. Subtracting a sixth of
+the sum of the exported TP9 and TP10 from each scalp electrode re-references the ocularly
+corrected scalp data to the ocularly corrected mastoids, an identity that holds on the
+exports to their precision. FCz bypassed the ocular correction, so 1.5 times its exported
+value is the linked-mastoid FCz exactly. Against a linked-mastoid branch that the
+analyst had built, but not exported, in one participant's Session 2 history, the correction
+was four times more accurate than a simpler alternative that adds half of the exported FCz
+to every channel. That alternative is exact before ocular correction but not after it, and
+it was applied in an earlier version of these analyses. Without any correction, the Session 2
+grammaticality effects in four recordings rebuilt from the raw data would have been
+displaced by up to 2.3 µV relative to the other sessions.
 
 ## The reprocessed recordings and the mislabelled exports
 
 The Session 3 recordings of nine participants were high-pass filtered at 1 Hz where every
 other recording was filtered at 0.1 Hz. Four were identified when the analysis was first
 assembled and five more when the archived processing histories of every recording were
-audited. One further history, of a Session 2 recording, also reads 1 Hz, but its settings
+audited. The archived Analyzer histories show a single 1 Hz filter node from which their
+exports descend, and a scripted rebuild of those exports from the raw recordings
+reproduces them only at 1 Hz. One further history, of a Session 2 recording, also reads 1 Hz, but its settings
 were edited after the export was written: rebuilt from the raw data, that export is
 reproduced only at 0.1 Hz, so it is used as it stands. We did not assess whether these
 participants' data look unusual, and the treatment of the 1 Hz data does not rest on that.
@@ -5728,7 +5514,7 @@ trials, and four or five participants from each group at that session. The raw c
 recordings of all nine sessions are archived, so they were instead reprocessed at 0.1 Hz,
 under a protocol fixed before any reprocessed output was inspected. The archived processing
 was first reconstructed by script and shown to reproduce every existing 1 Hz export to within
-the rounding of the export, and only then was the high-pass cutoff changed, with every other
+the rounding of the export (root-mean-square error below 0.0004 µV), and only then was the high-pass cutoff changed, with every other
 step and every retained trial kept as archived. The reprocessed data enter the primary
 analysis, and their exclusion is the single sensitivity analysis. That analysis can qualify a
 primary result but never create one, so running it adds no opportunity for a false positive.
@@ -5757,7 +5543,11 @@ contain no response of the participant-session they are named for, so no analysi
 use them as they stand. A misaligned record can be recovered if its archived inspection and
 ocular correction were made on its own EEG, with only its event times wrong. The protocol
 tests that by first reproducing the legacy export from the archived recording, and only then
-re-segments the record at its own events. Both misaligned records passed. In each, the
+re-segments the record at its own events, by the trigger rule described under
+*Segmentation and trial loss*, with every epoch that overlaps a marked bad interval dropped
+and no manual epoch removal carried over. Both misaligned records passed, each reproduced
+from the participant's own archived recording to the same precision as the filter
+reconstruction. In each, the
 processing history had been built on the participant's own recording, within a stretch of it
 that the analyst had marked out, and only the event markers had come from another recording.
 The re-segmentation keeps that stretch, since outside it no epoch received any inspection, so
@@ -5844,6 +5634,64 @@ if (!is.null(.rr)) .rr else
   knitr::asis_output("*The robustness contrasts will appear here once the refits are pooled.*")
 ```
 
+## Segmentation and trial loss
+
+Each critical word was marked by four serial-port triggers sent in succession as the word
+was drawn: the word identity, which marks word onset, then the sentence identity, the
+grammatical property and the grammaticality condition. After ocular correction, each record
+was segmented in two steps. The first step cut 1,200 ms epochs beginning 120 ms before the
+property trigger, and these were screened semi-automatically: epochs containing a voltage
+step above 30 µV/ms, a range above 100 µV within 200 ms or activity below 0.5 µV within
+100 ms were flagged, and the operator reviewed the flagged epochs, removing some and keeping
+most. The second step cut 1,200 ms epochs beginning 130 ms before the condition trigger, and
+kept an epoch only if it lay wholly within a retained first-step epoch. That holds only when
+the condition trigger fell exactly five samples after the property trigger. The triggers had
+a nominal spacing of 10 ms, but the realised spacing averaged about 10.7 ms, so at 500 Hz
+the two triggers were six samples apart for about a third of critical words, and those
+words yielded no epoch. An audit of the behavioural logs, marker files, processing histories
+and exports of every participant-session traced each loss to its cause: in the processing
+histories, `r aud("events_history_lag_not5")` of the `r aud("events_history")` critical-word
+events had an interval other than five samples, and none of them reached an export, whereas
+`r aud("epochs_removed")` first-step epochs were removed on review, every one of them flagged
+by the criteria (`r aud("epochs_flagged")` were flagged in all). The share of words kept by
+the trigger rule ranged from `r aud("lag5_share_recording_min")`% to
+`r aud("lag5_share_recording_max")`% across recordings, mainly with how quickly the stimulus
+computer sent the triggers. Within recordings, loss was unrelated to grammaticality (odds of
+losing an ungrammatical rather than a grammatical trial
+`r aud("or_loss_ungrammatical_vs_grammatical", 2)`,
+`r aud_ci("or_loss_ungrammatical_vs_grammatical")`), response accuracy and item, and only
+weakly and inconsistently related to response time and trial position, so it lowers
+precision without favouring either side of the grammaticality contrast. It was not
+perfectly even across groups and sessions, however. The largest imbalance was in the
+Mini-English group at Session 6, where grammatical retention fell below ungrammatical
+retention for every property, by `r aud("s6_me_gap_gender_pp", 1, abs = TRUE)`,
+`r aud("s6_me_gap_dom_pp", 1, abs = TRUE)` and `r aud("s6_me_gap_voa_pp", 1, abs = TRUE)`
+percentage points of the 48 presented trials for gender agreement, differential object
+marking and verb--object number agreement, and by `r aud("s6_me_gap_mean_pp", 1, abs = TRUE)`
+points on average (odds ratio `r aud("s6_me_or_loss_ungrammatical_vs_grammatical", 2)`,
+`r aud_ci("s6_me_or_loss_ungrammatical_vs_grammatical")`). A segmentation tolerant of one
+sample of trigger jitter would have kept `r aud("tolerant_trials_ratio", 1)` times as many
+trials, but projected onto the trial-level structure of the ERP models it would have narrowed
+the interval of the gender-agreement grammaticality $\times$ language term by only
+`r aud("gl_narrowing_trialdep_pct_min")`--`r aud("gl_narrowing_trialdep_pct_max")`%, so the
+recordings were not re-exported. Differential trial loss between the compared conditions would make a
+grammaticality effect partly a difference in measurement precision and only partly one in
+brain response, so retention is reported per condition. On average, `r erp_ret("mean")` of the 48 presented
+trials were retained per modelled cell ($SD = `r erp_ret("sd")`$), so
+`r erp_ret("pct_discarded")`% were not retained. These retention figures are counted from the
+single-trial data the models were fitted to, after every exclusion and with the reprocessed
+and recovered records as analysed. @tbl-retention-trials gives the full per-condition
+breakdown, averaged over the two groups. Averaged over properties and sessions as well, a
+participant retained `r ret_by_gram("Grammatical")` of the 48 grammatical trials and
+`r ret_by_gram("Ungrammatical")` of the 48 ungrammatical ones, a difference of
+`r ret_gram_gap()` trials. Epoch time is labelled from $-100$ to $1098$ ms relative
+to word onset on the assumption of the nominal trigger spacing; relative to the recorded
+word-identity trigger, the labels understate elapsed time by
+`r aud("label_offset_mean_ms", 1)` ms on average and by at most
+`r aud("label_offset_max_ms")` ms, which is negligible for window mean amplitudes. The audit's
+scripts and the tables these figures are read from are in the project repository
+(`paper_1_transfer/audit/`).
+
 ## The trials the trigger rule discards
 
 The two-step segmentation described in the Method keeps a critical word only when its
@@ -5894,32 +5742,6 @@ if (!is.null(.td) && has_knitr) {
   knitr::asis_output("*The trigger-rule check will appear here once it has run.*")
 }
 ```
-
-## The decoding correction family
-
-The Method states how the second layer of multiplicity control on the decoding analyses
-is defined. Correcting instead across the pooled, per-session and
-per-session-by-language cells of one property would span nested, overlapping re-analyses
-of the same trials. Across those, the number of hypotheses is not well defined, and the
-positive-dependence condition that licenses Benjamini--Hochberg under dependence cannot
-be established. A false-discovery rate computed over such a family is not interpretable.
-The three properties' pooled time-courses rest on disjoint sets of trials, and correcting
-each property's family separately keeps every family self-contained.
-
-Within a property, the second layer adds no error control to the maximum-cluster test.
-That test controls the family-wise error rate across the time-course, in the sense the
-Results describe, and the false-discovery rate cannot exceed it. A Benjamini--Hochberg
-adjustment never lowers a $p$ value, so applied to these values it can only remove
-clusters. The layer was specified, and stated in the Method, before the decoding of the
-corrected sample was run. That it adds no error control was noted in an audit of the
-analysis code before that run, and the decision to keep it was taken once the corrected
-results were available. We keep it so that no decision rests on a correction chosen after
-those results were seen. Its cost is visible wherever it matters, because the clusters that
-pass the maximum-cluster test are reported beside those that survive both layers. For
-gender agreement, it is what separates `r dec_count(dec_gender, "n_overall_fwer", "cluster")`
-that pass the first test from none that survive both.`r dec_m_sentence()``r dec_appx_guard()`
-The family itself was narrowed to the pooled time-course in July 2026, after a run under
-the wider family had been inspected, for the reasons given above.`r decode_status_appendix()`
 
 # Retention contrasts in full {#apx-retention-tables}
 
@@ -6024,6 +5846,155 @@ if (!is.null(sdt_tbl) && has_knitr) {
   knitr::asis_output("*Signal-detection contrasts will appear here once the summaries have run.*")
 }
 ```
+
+# Analytic decisions in detail {#apx-analytic-decisions-in-detail}
+
+This appendix sets out the reasoning behind two analytic choices that the Method states
+but does not argue in full, the retention of the by-item grammaticality slope in the ERP
+models and the definition of the false-discovery-rate correction family for the decoding
+analyses, and gives the full account of the decisions taken after results had been
+inspected.
+
+## The by-item grammaticality slope
+
+The reason for keeping the by-item grammaticality slope is that dropping it would bias the
+test in the direction of the hypothesis. @barr2013 show that omitting random-effect
+structure that is present in the population inflates the Type I error rate. They add that,
+for within-items manipulations specifically, an intercept-only by-item structure can inflate
+it severely, whatever method is used to obtain $p$-values or intervals. Grammaticality is a
+within-item manipulation here, so an item term carrying only an intercept and a session
+slope is exactly that case for the effect under test.
+
+@matuschek2017 argue the other side: a maximal model can cost power, and they recommend
+reducing to a structure the data support. We report the maximal structure nonetheless, for
+two reasons. Their argument is that a maximal structure the data do not support costs power, a
+result they establish in simulations of models that converge, so it does not turn on
+convergence failure. They themselves note that maximal models usually do converge when
+fitted in a Bayesian framework such as Stan, while explicitly leaving open whether
+fitting overparameterised maximal models makes sense there. Every cell of our reported
+grid converged under the maximal structure, on the same criteria as under the reduced one.
+The retention-free refits are diagnosed separately in @apx-convergence-diagnostics, where
+any fit that missed a criterion is marked. We also fit the whole grid a second time without the
+by-item grammaticality slope, so a reader can see which conclusions depend on it. That
+comparison follows.
+
+## Sensitivity to the by-item grammaticality slope
+
+To show what the maximal structure buys, we refitted the whole grid without the by-item
+grammaticality slope, the structure a design in which grammaticality varied only within
+participants would have justified. `r struct_conv_sentence()`
+
+In these data, the choice matters little. Posterior medians barely move between the two
+structures, and at the median the maximal structure's intervals are
+`r itemslope_width_ratio("z_recoded_grammaticality")` times the simpler structure's width
+for the grammaticality main effect and `r itemslope_width_ratio()` times for the
+grammaticality $\times$ session $\times$ language interaction. The credible cells are the
+same under both for the grammaticality main effect
+(`r cred_cells("z_recoded_grammaticality", structure = "itemslope")` cells under the
+maximal structure against `r cred_cells("z_recoded_grammaticality", structure = "base")`
+without the slope), for the grammaticality $\times$ session interaction
+(`r cred_cells("z_recoded_grammaticality:z_recoded_session", structure = "itemslope")`
+against `r cred_cells("z_recoded_grammaticality:z_recoded_session", structure = "base")`)
+and for the three-way interaction
+(`r cred_cells("z_recoded_grammaticality:z_recoded_session:z_recoded_mini_language", structure = "itemslope")`
+against
+`r cred_cells("z_recoded_grammaticality:z_recoded_session:z_recoded_mini_language", structure = "base")`).
+The one difference is in the grammaticality $\times$ language interaction for differential
+object marking in the early lateral window, which is credible without the by-item slope
+(`r report_effect("erp_differential_object_marking_200_500_lateral", "z_recoded_grammaticality:z_recoded_mini_language", exact = TRUE)`)
+and falls just short of credibility with it
+(`r report_effect("erp_differential_object_marking_200_500_lateral", "z_recoded_grammaticality:z_recoded_mini_language")`),
+so that the count is
+`r cred_cells("z_recoded_grammaticality:z_recoded_mini_language", structure = "itemslope")`
+cells against
+`r cred_cells("z_recoded_grammaticality:z_recoded_mini_language", structure = "base")`.`r cred_agree_guard("", "_itemslope", differ = "z_recoded_grammaticality:z_recoded_mini_language")`
+No conclusion rests on that cell. By-item variability in the grammaticality response is
+therefore small in these data, and the case for the maximal structure rests on the argument
+of the previous section, not on what it changes here.
+
+## The decoding correction family
+
+The Method states how the second layer of multiplicity control on the decoding analyses
+is defined. Correcting instead across the pooled, per-session and
+per-session-by-language cells of one property would span nested, overlapping re-analyses
+of the same trials. Across those, the number of hypotheses is not well defined, and the
+positive-dependence condition that licenses Benjamini--Hochberg under dependence cannot
+be established. A false-discovery rate computed over such a family is not interpretable.
+The three properties' pooled time-courses rest on disjoint sets of trials, and correcting
+each property's family separately keeps every family self-contained.
+
+Within a property, the second layer adds no error control to the maximum-cluster test.
+That test controls the family-wise error rate across the time-course, in the sense the
+Results describe, and the false-discovery rate cannot exceed it. A Benjamini--Hochberg
+adjustment never lowers a $p$ value, so applied to these values it can only remove
+clusters. The layer was specified, and stated in the Method, before the decoding of the
+corrected sample was run. That it adds no error control was noted in an audit of the
+analysis code before that run, and the decision to keep it was taken once the corrected
+results were available. We keep it so that no decision rests on a correction chosen after
+those results were seen. Its cost is visible wherever it matters, because the clusters that
+pass the maximum-cluster test are reported beside those that survive both layers. For
+gender agreement, it is what separates `r dec_count(dec_gender, "n_overall_fwer", "cluster")`
+that pass the first test from none that survive both.`r dec_m_sentence()``r dec_appx_guard()`
+The family itself was narrowed to the pooled time-course in July 2026, after a run under
+the wider family had been inspected, for the reasons given above.`r decode_status_appendix()`
+
+## Decisions taken after results were inspected
+
+Several decisions were made after results had been inspected, and we label them as such.
+First, peak decoding accuracies are quoted on the post-stimulus axis, a restriction adopted
+once the pre-stimulus interval was found not to be at chance for differential object
+marking. The pre-stimulus interval is retained and reported alongside as a negative control.
+Second, the temporal-generalisation and cross-property analyses were reclassified as
+descriptive after it became clear that no null distribution had been computed for them.
+Third, the judgement models were first read with their grammaticality terms as
+discrimination. We later recognised that, with accuracy as the response, those terms index
+response bias (see *Signal-detection reading of the judgement models*), and the behavioural
+results are reported in signal-detection terms throughout. The models themselves were not
+changed. The refit adding a by-participant slope for the change in bias was specified at
+the same point, as a sensitivity analysis. Fourth, an audit of the archived EEG processing
+histories found five Session 3 recordings, beyond the four already excluded, that had been
+filtered at 1 Hz. All nine were reprocessed at 0.1 Hz under a protocol fixed before any
+reprocessed output was inspected, and the protocol's robustness analysis refits the ERP
+models without them (see *EEG acquisition and single-trial ERP quantification*). The same
+audit found three exports that do not contain the participant-session they are named for, of
+which two were recovered under that protocol and the third is excluded. It also found that
+the Session 2 recordings had been re-referenced differently from the
+others, which we corrected, and identified the participant trained in the wrong miniature
+language at Session 2, who is excluded (see *Participants*). All of these decisions rest on
+how the data were collected or processed, not on the values of the data. Fifth, the Introduction's statement of what the transfer accounts
+predict was revised after the results were known, when it became clear that the lexical
+and structural differences between the two miniature languages do not separate the
+accounts as the original framing assumed. The revised statement sets out the predictions
+each account makes for the design as it was run, including those our results contradict.
+Sixth, the ERP models first entered each trial once per electrode cluster. A check of their
+residual structure after the first fits showed that one trial's observations across
+clusters were correlated, so those models overstated the precision of the trial-level
+terms, and the models were respecified with one observation per trial per macroregion and
+a by-participant slope
+for the grammaticality $\times$ session interaction (see *Model structure*). The change was
+made on statistical grounds and before the Bayesian models were refitted. In frequentist
+(lme4) fits of the same data, it widened the intervals of the language-conditioned terms,
+which the earlier specification had reported as credible in several cells. In the respecified
+models, fitted to the corrected sample, no language-conditioned term is credible in any
+cell.`r cred_cells_guard("z_recoded_grammaticality:z_recoded_mini_language", character(0))``r cred_cells_guard("z_recoded_grammaticality:z_recoded_session:z_recoded_mini_language", character(0))`
+Seventh, the false-discovery-rate family of the decoding analyses was narrowed in July 2026
+to the clusters of each property's pooled time-course, after a run under a wider family that
+also spanned the session-resolved breakdowns had been inspected. Correcting across those
+nested re-analyses of the same trials leaves the number of hypotheses undefined (see *The
+decoding correction family* above). The second layer itself was kept, after the corrected
+sample's results were seen, as it had been specified, and the clusters that pass the first
+layer alone are reported beside it. Eighth, the judgements were first analysed under a
+reaction-time screen carried over from the project's earlier preprocessing. After the
+accuracy models had been fitted both with and without it, we examined what the screen
+removes. It removes the most and the least accurate judgements, and a larger share of the
+Mini-English group's judgements than of the Mini-Norwegian group's (see
+*Grammaticality-judgement task*). We therefore stopped applying it. The fits with it are
+reported as a sensitivity analysis, and the results that only one of the two fits supports
+are graded as suggestive (see *Strength of evidence*). The refits on every judgement with the
+other random-effect structures, priors and covariate were run after this decision. In the
+refit that adds a by-participant slope for the change in bias, the gender-agreement criterion
+difference was credible `r sdt_language_clause_model("criterion", "_maxranef")`, which is why
+that difference is graded as suggestive.
 
 # Prior specifications {#apx-prior-specifications}
 
@@ -6160,6 +6131,74 @@ if (.priors_ok) {
 } else {
   knitr::asis_output(paste("*The prior specifications are generated from the shared",
                            "Bayesian settings and appear here when brms is available.*"))
+}
+```
+
+```{r}
+#| include: false
+# The prior predictive check, drawn here from the two tables that
+# scripts/03b_export_prior_predictive.R writes (hpc/03b_prior_predictive.slurm): the
+# kernel densities of the observed amplitudes and of each dataset simulated from the
+# priors, over the displayed range, and a one-row record of the run. Until 26 October 2026
+# the figure was a bayesplot PNG that only the fitting script could redraw. The note's
+# numbers come from the record, so they cannot outlive a rerun.
+.ppc_tbl  <- .read_csv_if(paper1_results("_prior_predictive_check.csv"))
+.ppc_meta <- .read_csv_if(paper1_results("_prior_predictive_check_meta.csv"))
+priorpc_note <- function() {
+  m <- .ppc_meta
+  ok <- !is.null(m) && nrow(m) == 1L &&
+    all(c("ndraws", "n_obs", "x_max", "abs_q99", "share_within") %in% names(m))
+  paste0(
+    "The model is subject--verb gender agreement, 400--900 ms, midline, with its informative ",
+    "priors and the maximal random-effect structure. ",
+    if (ok) sprintf("Grey lines are the densities of %d datasets simulated from the priors alone, with the likelihood switched off, and the black line is that of the %s observed single-trial amplitudes, z-scored within participant. ",
+                    as.integer(m$ndraws), format(m$n_obs, big.mark = ","))
+    else "Grey lines are the densities of datasets simulated from the priors alone, with the likelihood switched off, and the black line is that of the observed single-trial amplitudes, z-scored within participant. ",
+    "Each density is a Gaussian kernel estimate. The horizontal axis is amplitude in ",
+    "within-participant standard deviations and the vertical axis is density. The prior ",
+    "predictive distribution comfortably encompasses the observed data, so the priors are not ",
+    "in conflict with it. ",
+    if (ok) sprintf("The horizontal axis is limited to %s standard deviations either side of zero, which holds %s%% of the simulated values. Wide priors on a standardised scale are meant to reach far: 1%% of the simulated values lie beyond %s, and on that range the observed density would collapse to a spike at zero. ",
+                    format(m$x_max), apa_num(100 * m$share_within, digits = 0),
+                    apa_num(m$abs_q99, digits = 0))
+    else "",
+    "The check therefore establishes that the priors generate data of a plausible order of ",
+    "magnitude, not that they are tightly calibrated to the observed distribution.")
+}
+```
+
+```{r}
+#| label: fig-priorpc
+#| fig-cap: "Prior Predictive Check for a Representative ERP Model"
+#| apa-note: !expr priorpc_note()
+#| fig-width: 6.5
+#| fig-height: !expr if (!is.null(.ppc_tbl)) 3.2 else 1
+# Without the else branch, a checkout that lacks the tables emits nothing at all and the
+# cross-reference in the text above renders as a dangling "?@fig-priorpc".
+if (!is.null(.ppc_tbl)) {
+  .obs <- .ppc_tbl[.ppc_tbl$series == "observed", , drop = FALSE]
+  .pri <- .ppc_tbl[.ppc_tbl$series == "prior", , drop = FALSE]
+  # Direct labels in place of a key, as in the other figures: the observed curve beside its
+  # peak, and the simulated datasets above their band on the right.
+  .pk <- .obs[which.max(.obs$density), , drop = FALSE]
+  .bx <- 0.55 * max(.ppc_tbl$x)
+  .by <- max(.pri$density[abs(.pri$x - .bx) <= diff(range(.ppc_tbl$x)) / 100])
+  ggplot() +
+    geom_line(data = .pri, aes(x, density, group = draw), colour = "grey75", linewidth = 0.25) +
+    geom_line(data = .obs, aes(x, density), colour = "#000000", linewidth = 2 * LES_LWD) +
+    annotate("text", x = .pk$x + 0.6, y = 0.9 * .pk$density, label = "Observed amplitudes",
+             hjust = 0, colour = LES_INK) +
+    annotate("text", x = .bx, y = .by + 0.04 * .pk$density, label = "Simulated from the priors",
+             hjust = 0.5, vjust = 0, colour = LES_INK) +
+    # True minus signs on the axis, as in the other figures, and a y range that starts at
+    # zero so that its tick is labelled (the smallest density is a hair above zero).
+    scale_x_continuous(breaks = seq(-8, 8, 2), labels = les_lab_num,
+                       expand = expansion(mult = 0.01)) +
+    scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.04))) +
+    labs(x = "Single-trial amplitude (within-participant SD units)", y = "Density") +
+    les_theme(grid = "y")
+} else {
+  les_placeholder("Prior predictive check pending its export (scripts/03b_export_prior_predictive.R)")
 }
 ```
 
