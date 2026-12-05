@@ -29,6 +29,7 @@ mkdir -p paper_1_transfer/hpc/logs
 TAG=""
 [ "${LES_P1_ACC_DIVERSITY:-0}" = "1" ] && TAG="${TAG}_diversity"
 [ "${LES_P1_ACC_RT_SCREEN:-0}" = "1" ] && TAG="${TAG}_rtscreen"
+[ "${LES_P1_ACC_RT_SLOW:-0}" = "1" ] && TAG="${TAG}_rtslow"
 
 Rscript "paper_1_transfer/scripts/02_extract_accuracy.R" \
     > "paper_1_transfer/hpc/logs/02_extract_accuracy${TAG}.Rout" 2>&1

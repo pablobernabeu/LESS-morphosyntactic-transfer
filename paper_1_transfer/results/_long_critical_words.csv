@@ -1,0 +1,10 @@
+property,grammaticality,n_sentences,n_long_critical
+differential_object_marking,DOM violation,864,48
+differential_object_marking,article location violation,864,108
+differential_object_marking,grammatical,864,48
+gender_agreement,gender violation,1152,144
+gender_agreement,grammatical,1152,144
+gender_agreement,number violation,1152,132
+verb_object_number_agreement,VOA violation,576,72
+verb_object_number_agreement,article location violation,576,96
+verb_object_number_agreement,grammatical,576,72

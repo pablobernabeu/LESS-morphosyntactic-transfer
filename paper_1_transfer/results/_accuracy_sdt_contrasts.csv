@@ -293,6 +293,48 @@
 "accuracy_gender_agreement_rtscreen","criterion","change_s4_to_s6","Mini-Norwegian","4->6",-0.346683729747083,-0.43186751680113,-0.26331133364676,1,0.0010568491732898,0.000859640024787778
 "accuracy_gender_agreement_rtscreen","criterion","change_s4_to_s6","Mini-English","4->6",-0.0386084843373417,-0.144235352818577,0.066177816784181,0.7618125,0.000842847185330564,0.000762253248554168
 "accuracy_gender_agreement_rtscreen","criterion","change_s4_to_s6_language_difference","Mini-Norwegian - Mini-English","4->6",-0.308699863430164,-0.441374805766008,-0.175585567957427,1,0.00124112601392279,0.00101472517367923
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-Norwegian","2",6.74572083582694,5.35159753982916,8.19146493736994,1,0.0198433751060252,0.0172765104017731
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-English","2",7.45098185700758,6.08375645738435,8.85278212530916,1,0.0146181566955059,0.014964887399648
+"accuracy_gender_agreement_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","2",-0.711730363952984,-2.65726672643887,1.26631720474006,0.76565625,0.0267707941749298,0.0242765926932309
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-Norwegian","3",5.55339231592411,4.3050795160573,6.85258252448128,1,0.0228385443229562,0.020395204268691
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-English","3",6.70678833310125,5.48473832389595,7.93416921515133,1,0.0190727356134972,0.0169388187484167
+"accuracy_gender_agreement_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","3",-1.15342248738952,-2.89572506811605,0.614883141829811,0.90225,0.027546832389592,0.0218948699640444
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-Norwegian","4",4.36270498047561,3.05782897694955,5.69378739992272,1,0.0200888678248445,0.0206375905633998
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-English","4",5.96374429445325,4.6767727939023,7.24277967662144,1,0.0177757591517418,0.0173032515231135
+"accuracy_gender_agreement_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","4",-1.59849482852955,-3.43342052025148,0.265480249997692,0.95475,0.023526588328288,0.0242382080076879
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-Norwegian","6",3.16712457691793,1.63911680433973,4.75757571384173,0.9999375,0.0212716963435846,0.0229043792784971
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-English","6",5.21279953915616,3.69971375231829,6.76147400627615,1,0.01698608118559,0.0160783893002781
+"accuracy_gender_agreement_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","6",-2.04081422622417,-4.22936785252363,0.158726470245779,0.96553125,0.0310167230159539,0.0299759590315611
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-Norwegian","average",5.19733315538042,3.9465730642673,6.47525350153289,1,0.0222651634050475,0.0174322437604819
+"accuracy_gender_agreement_rtslow","sensitivity","value","Mini-English","average",6.48251598847424,5.2636688028797,7.71125505323357,1,0.0135289002234806,0.0170227474434195
+"accuracy_gender_agreement_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","average",-1.2885791395943,-3.02920611087619,0.472550902674231,0.9245,0.0289206346822979,0.022602307656947
+"accuracy_gender_agreement_rtslow","sensitivity","change_first_to_last","Mini-Norwegian","2->6",-3.58195063903137,-5.10134008877632,-2.0251668848907,0.99996875,0.0167452825785581,0.0174038603104183
+"accuracy_gender_agreement_rtslow","sensitivity","change_first_to_last","Mini-English","2->6",-2.25168803822204,-3.76573044252648,-0.642822096926394,0.9965625,0.0156663858508361,0.0204907133562084
+"accuracy_gender_agreement_rtslow","sensitivity","change_first_to_last_language_difference","Mini-Norwegian - Mini-English","2->6",-1.32782835131352,-3.55302236706884,0.864921097743316,0.8883125,0.0246240490702214,0.0245019630898353
+"accuracy_gender_agreement_rtslow","sensitivity","change_s4_to_s6","Mini-Norwegian","4->6",-1.19398354634379,-1.70044669625877,-0.675055628296899,0.99996875,0.00558176085951945,0.00580128677013914
+"accuracy_gender_agreement_rtslow","sensitivity","change_s4_to_s6","Mini-English","4->6",-0.750562679407345,-1.25524348084216,-0.214274032308799,0.9965625,0.00522212861694493,0.00683023778540282
+"accuracy_gender_agreement_rtslow","sensitivity","change_s4_to_s6_language_difference","Mini-Norwegian - Mini-English","4->6",-0.442609450437841,-1.18434078902295,0.288307032581106,0.8883125,0.00820801635674051,0.00816732102994555
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-Norwegian","2",-0.0348604600072161,-0.466974772311883,0.401029426534816,0.563,0.00543236137612002,0.00513507859198836
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-English","2",0.365402105358825,-0.0642710021925876,0.806110585201932,0.95134375,0.00505125005840079,0.00556758943706637
+"accuracy_gender_agreement_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","2",-0.399961458084605,-1.01037960557916,0.205834068054777,0.90284375,0.00604351428291217,0.00581147903001034
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-Norwegian","3",-0.371084245750637,-0.786802472339389,0.0469612931008241,0.96021875,0.00496327329585133,0.00546726553935606
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-English","3",0.329842664460009,-0.0750482806702859,0.74941337624106,0.9451875,0.00464389538470722,0.00423528161563236
+"accuracy_gender_agreement_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","3",-0.701279401999301,-1.28536845748462,-0.126911031291156,0.9910625,0.00708592450830547,0.00628489785959652
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-Norwegian","4",-0.709599897476973,-1.12728656613947,-0.291780375030316,0.99925,0.00580490731028516,0.00552590234815886
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-English","4",0.293694550109076,-0.110513845971724,0.716323974644999,0.92196875,0.0049233663377608,0.00508291202188149
+"accuracy_gender_agreement_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","4",-1.00336861158707,-1.59179969266626,-0.424964718054156,0.99975,0.00613723177379744,0.00704930138438448
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-Norwegian","6",-1.0468971089065,-1.48099780569489,-0.61522002373406,1,0.00613407388452503,0.00477242762082897
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-English","6",0.258563636991026,-0.171279161584837,0.708184963147751,0.8805625,0.00401842355960569,0.00457555061583703
+"accuracy_gender_agreement_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","6",-1.30634251989572,-1.92478492362968,-0.691842749208094,1,0.00736507546469911,0.00713827819699941
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-Norwegian","average",-0.472537572863811,-0.886157869468246,-0.056741818130574,0.9866875,0.00550089651827157,0.00549163383778029
+"accuracy_gender_agreement_rtslow","criterion","value","Mini-English","average",0.318636924608583,-0.0829263421442156,0.737065311616603,0.94059375,0.00408170541899355,0.00406370780467347
+"accuracy_gender_agreement_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","average",-0.791761087828913,-1.37526460001066,-0.220684918856955,0.996625,0.00761512410035659,0.0073340066882327
+"accuracy_gender_agreement_rtslow","criterion","change_first_to_last","Mini-Norwegian","2->6",-1.0114447354918,-1.25359772918307,-0.768201304122744,1,0.00225995856032313,0.00170462752758249
+"accuracy_gender_agreement_rtslow","criterion","change_first_to_last","Mini-English","2->6",-0.104182030747351,-0.419020019180147,0.213304785685277,0.741,0.00292260393600263,0.00269149480968756
+"accuracy_gender_agreement_rtslow","criterion","change_first_to_last_language_difference","Mini-Norwegian - Mini-English","2->6",-0.9091046603375,-1.30072451995679,-0.510914123238454,1,0.00357432334523666,0.00389486580526954
+"accuracy_gender_agreement_rtslow","criterion","change_s4_to_s6","Mini-Norwegian","4->6",-0.337148245163933,-0.41786590972769,-0.256067101374248,1,0.000753319520107487,0.000568209175860923
+"accuracy_gender_agreement_rtslow","criterion","change_s4_to_s6","Mini-English","4->6",-0.0347273435824504,-0.139673339726716,0.0711015952284257,0.741,0.000974201312000877,0.000897164936562556
+"accuracy_gender_agreement_rtslow","criterion","change_s4_to_s6_language_difference","Mini-Norwegian - Mini-English","4->6",-0.303034886779167,-0.433574839985597,-0.170304707746152,1,0.00119144111507885,0.00129828860175657
 "accuracy_differential_object_marking","sensitivity","value","Mini-Norwegian","3",5.42628491112363,3.13956774483125,7.6611795121495,1,0.0351056999486186,0.0271971692633137
 "accuracy_differential_object_marking","sensitivity","value","Mini-English","3",7.18245650427235,4.93395930251858,9.34124649115505,1,0.0307303679912176,0.0310876785928542
 "accuracy_differential_object_marking","sensitivity","language_difference","Mini-Norwegian - Mini-English","3",-1.76766962642863,-4.92284158153954,1.41723692525621,0.86246875,0.0402888744939074,0.0468974294865965
@@ -545,6 +587,42 @@
 "accuracy_differential_object_marking_rtscreen","criterion","change_s4_to_s6","Mini-Norwegian","4->6",0.221052653417961,0.099377685819313,0.344281781669771,0.99996875,0.00104202069669745,0.00102589922209892
 "accuracy_differential_object_marking_rtscreen","criterion","change_s4_to_s6","Mini-English","4->6",0.40148183861092,0.241602418855943,0.566924027570209,1,0.00137870839753519,0.00155187894324899
 "accuracy_differential_object_marking_rtscreen","criterion","change_s4_to_s6_language_difference","Mini-Norwegian - Mini-English","4->6",-0.180890713924257,-0.386862197128642,0.0208172251530827,0.96034375,0.00172941001509791,0.00179532081907469
+"accuracy_differential_object_marking_rtslow","sensitivity","value","Mini-Norwegian","3",5.49995648241296,3.01179429026995,7.91680259860619,0.99996875,0.0419822605954705,0.0344355712019029
+"accuracy_differential_object_marking_rtslow","sensitivity","value","Mini-English","3",7.9979238671759,5.57971267092631,10.3260101115295,1,0.0317648283978382,0.0252447896827528
+"accuracy_differential_object_marking_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","3",-2.50546029475638,-5.87133752815858,0.965833859116402,0.9235,0.0388008991186277,0.0525965848418437
+"accuracy_differential_object_marking_rtslow","sensitivity","value","Mini-Norwegian","4",3.360906384223,1.78170310661419,4.90377286611328,0.99996875,0.0250845696171053,0.0189458138141694
+"accuracy_differential_object_marking_rtslow","sensitivity","value","Mini-English","4",4.14924259645297,2.6240320249773,5.61529882723957,1,0.0186507989360254,0.0204631367201387
+"accuracy_differential_object_marking_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","4",-0.788552445833065,-2.94908507802223,1.3516966984602,0.764625,0.0316694750565709,0.029517199370503
+"accuracy_differential_object_marking_rtslow","sensitivity","value","Mini-Norwegian","6",1.20532045237647,-0.33625068819424,2.83798264792998,0.93809375,0.0186921299337994,0.0214632209233734
+"accuracy_differential_object_marking_rtslow","sensitivity","value","Mini-English","6",0.302305194427001,-1.24120776910411,1.86588473876279,0.6510625,0.021515126381664,0.0181772075240386
+"accuracy_differential_object_marking_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","6",0.911504299448208,-1.27860161946695,3.16778940061519,0.79265625,0.0242411203823796,0.0205290022805298
+"accuracy_differential_object_marking_rtslow","sensitivity","value","Mini-Norwegian","average",3.6672073839086,1.99199021805014,5.29770892478962,0.99996875,0.0254362158312891,0.0205635112305438
+"accuracy_differential_object_marking_rtslow","sensitivity","value","Mini-English","average",4.69540352253008,3.08079936126878,6.24776205410108,1,0.0231890849181,0.0203355241925673
+"accuracy_differential_object_marking_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","average",-1.0381117419137,-3.31247252288476,1.25168279238791,0.813375,0.032081896141078,0.0317110721067162
+"accuracy_differential_object_marking_rtslow","sensitivity","change_first_to_last","Mini-Norwegian","3->6",-4.28764060264579,-6.96110660638876,-1.55177812821849,0.99859375,0.0274614325398987,0.0344456305708236
+"accuracy_differential_object_marking_rtslow","sensitivity","change_first_to_last","Mini-English","3->6",-7.69699347232237,-10.2544563879476,-4.95213794427944,1,0.0306534280258095,0.0374100165636131
+"accuracy_differential_object_marking_rtslow","sensitivity","change_first_to_last_language_difference","Mini-Norwegian - Mini-English","3->6",3.42254276022065,-0.485685044271416,7.21394319965979,0.957375,0.0485494615460094,0.0549492631189521
+"accuracy_differential_object_marking_rtslow","sensitivity","change_s4_to_s6","Mini-Norwegian","4->6",-2.1438203013229,-3.48055330319438,-0.775889064109247,0.99859375,0.0137307162699494,0.0172228152854115
+"accuracy_differential_object_marking_rtslow","sensitivity","change_s4_to_s6","Mini-English","4->6",-3.84849673616118,-5.1272281939738,-2.47606897213972,1,0.0153267140129043,0.0187050082818065
+"accuracy_differential_object_marking_rtslow","sensitivity","change_s4_to_s6_language_difference","Mini-Norwegian - Mini-English","4->6",1.71127138011032,-0.242842522135708,3.6069715998299,0.957375,0.0242747307730042,0.027474631559476
+"accuracy_differential_object_marking_rtslow","criterion","value","Mini-Norwegian","3",-1.18928869096616,-1.8284405598613,-0.541494029213735,0.9998125,0.0091930408331955,0.0079172875037497
+"accuracy_differential_object_marking_rtslow","criterion","value","Mini-English","3",-1.04108176327395,-1.6756886157843,-0.389194318034011,0.99859375,0.007352375428469,0.00756748954478503
+"accuracy_differential_object_marking_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","3",-0.145007032372706,-1.0603941176145,0.753415276054236,0.6276875,0.0135149664150639,0.011008659150304
+"accuracy_differential_object_marking_rtslow","criterion","value","Mini-Norwegian","4",-0.939945014146001,-1.56316547819224,-0.313446817325893,0.99778125,0.00795531097682733,0.00735039604750654
+"accuracy_differential_object_marking_rtslow","criterion","value","Mini-English","4",-0.629690404657469,-1.23992594118433,-0.00276238700258902,0.9753125,0.0080834973114986,0.0101233464851362
+"accuracy_differential_object_marking_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","4",-0.311306186889792,-1.19677434132862,0.555266335051107,0.763,0.0131877681109844,0.0134704209022666
+"accuracy_differential_object_marking_rtslow","criterion","value","Mini-Norwegian","6",-0.69062936655451,-1.32068785887106,-0.0531432535837124,0.98278125,0.00861926787987088,0.00920432611975337
+"accuracy_differential_object_marking_rtslow","criterion","value","Mini-English","6",-0.218253635335249,-0.83871854260171,0.421057453891606,0.75284375,0.0091320749208168,0.0104109862237754
+"accuracy_differential_object_marking_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","6",-0.47422594503038,-1.38001543682623,0.405973605366563,0.85853125,0.0132456628518659,0.0104666431798574
+"accuracy_differential_object_marking_rtslow","criterion","value","Mini-Norwegian","average",-0.975192058803835,-1.59801486476253,-0.34750781600655,0.99859375,0.00862856322790007,0.00743450616727898
+"accuracy_differential_object_marking_rtslow","criterion","value","Mini-English","average",-0.687762779355232,-1.29816575854447,-0.0579758143311093,0.983375,0.00826126572182806,0.00951172014031021
+"accuracy_differential_object_marking_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","average",-0.287389697172884,-1.17359642821675,0.581239091735788,0.7444375,0.0118905967484098,0.0112938529711761
+"accuracy_differential_object_marking_rtslow","criterion","change_first_to_last","Mini-Norwegian","3->6",0.496083675685617,0.250725696652511,0.738321828718413,1,0.00234020929274917,0.00191501228037105
+"accuracy_differential_object_marking_rtslow","criterion","change_first_to_last","Mini-English","3->6",0.826347034600895,0.515424636989033,1.14083974475162,1,0.00234718597654099,0.00301386816893368
+"accuracy_differential_object_marking_rtslow","criterion","change_first_to_last_language_difference","Mini-Norwegian - Mini-English","3->6",-0.330901786865778,-0.71972024492293,0.060687460088087,0.9505,0.00287603855034785,0.00296309223591595
+"accuracy_differential_object_marking_rtslow","criterion","change_s4_to_s6","Mini-Norwegian","4->6",0.248041837842808,0.125362848326256,0.369160914359207,1,0.00117010464637435,0.000957506140185527
+"accuracy_differential_object_marking_rtslow","criterion","change_s4_to_s6","Mini-English","4->6",0.413173517300448,0.257712318494517,0.570419872375811,1,0.00117359298827024,0.00150693408446667
+"accuracy_differential_object_marking_rtslow","criterion","change_s4_to_s6_language_difference","Mini-Norwegian - Mini-English","4->6",-0.165450893432889,-0.359860122461465,0.0303437300440431,0.9505,0.00143801927517373,0.00148154611795803
 "accuracy_verb_object_number_agreement","sensitivity","value","Mini-Norwegian","4",3.95176758163322,2.25501368936842,5.64587872546514,1,0.0196732895015916,0.0197627037629542
 "accuracy_verb_object_number_agreement","sensitivity","value","Mini-English","4",3.01238020776159,1.36786163959251,4.66095008419,0.99959375,0.022413697027035,0.0199719814945412
 "accuracy_verb_object_number_agreement","sensitivity","language_difference","Mini-Norwegian - Mini-English","4",0.937841630469459,-1.43376888146031,3.32214892871846,0.78409375,0.0242493564256336,0.0292119673972515
@@ -713,3 +791,27 @@
 "accuracy_verb_object_number_agreement_rtscreen","criterion","change_first_to_last","Mini-Norwegian","4->6",-0.00782771405540483,-0.232437707031025,0.220317235186465,0.52759375,0.00199061188471095,0.001382088018197
 "accuracy_verb_object_number_agreement_rtscreen","criterion","change_first_to_last","Mini-English","4->6",0.203063201012373,-0.030975111663889,0.438931384099347,0.95496875,0.00164803250980072,0.00217258586524793
 "accuracy_verb_object_number_agreement_rtscreen","criterion","change_first_to_last_language_difference","Mini-Norwegian - Mini-English","4->6",-0.209683687928516,-0.537110930287482,0.117959046922014,0.8985625,0.00282894230499653,0.00296282631011677
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","value","Mini-Norwegian","4",4.1793002768877,2.28819781512171,6.10743854894547,0.99996875,0.0264264715631044,0.0197962300986032
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","value","Mini-English","4",3.35855927965478,1.59744385498224,5.12904569709258,0.99965625,0.026856932053574,0.0252414808778023
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","4",0.812979682932367,-1.76051949488953,3.51899803861444,0.73371875,0.0356364441880461,0.0399395838061583
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","value","Mini-Norwegian","6",1.09399210033692,0.0677214431783896,2.15187534099557,0.98075,0.0138581262447376,0.00998835784971641
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","value","Mini-English","6",1.67493838045539,0.664854442174174,2.72599376681005,0.99896875,0.0122047980406933,0.0123465987085938
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","6",-0.572121057984672,-2.05698490222488,0.896557579635226,0.783625,0.0145757688769956,0.0189516269315923
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","value","Mini-Norwegian","average",2.9161006426878,1.66887628463453,4.19390994162517,1,0.0165217362878776,0.0194467265561826
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","value","Mini-English","average",2.66818736647617,1.49678214296033,3.85194641858889,1,0.0150653706083338,0.0144502699287936
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","language_difference","Mini-Norwegian - Mini-English","average",0.242191048713114,-1.45768195204039,2.01649132295618,0.61165625,0.0186921069725364,0.0236003475489327
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","change_first_to_last","Mini-Norwegian","4->6",-3.08145512382494,-5.11402047586326,-1.04852933352539,0.998375,0.0243932219941558,0.022892666756904
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","change_first_to_last","Mini-English","4->6",-1.67865984298444,-3.63060909610921,0.298867291111772,0.95209375,0.0226551936082076,0.0261078456268047
+"accuracy_verb_object_number_agreement_rtslow","sensitivity","change_first_to_last_language_difference","Mini-Norwegian - Mini-English","4->6",-1.38825472401442,-4.30917002734487,1.42190003791838,0.8329375,0.0438344014872487,0.0330015563236853
+"accuracy_verb_object_number_agreement_rtslow","criterion","value","Mini-Norwegian","4",-0.850077565429782,-1.33655690182783,-0.367096159151727,0.9996875,0.0059304348577407,0.00689168281463751
+"accuracy_verb_object_number_agreement_rtslow","criterion","value","Mini-English","4",-0.775973487697482,-1.25198320590436,-0.309594982538489,0.9993125,0.00613923596621158,0.00506450364671959
+"accuracy_verb_object_number_agreement_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","4",-0.0719704692543677,-0.765598970101466,0.599374211081822,0.579875,0.0100276741598256,0.00693074470533228
+"accuracy_verb_object_number_agreement_rtslow","criterion","value","Mini-Norwegian","6",-0.968192915596786,-1.45955414991487,-0.476895448147254,1,0.00558270182061915,0.00631551140937059
+"accuracy_verb_object_number_agreement_rtslow","criterion","value","Mini-English","6",-0.639321441103243,-1.12824268440269,-0.161481530133098,0.99528125,0.00484038017923272,0.00526432424610729
+"accuracy_verb_object_number_agreement_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","6",-0.328076018646862,-1.0275597631076,0.360566613084827,0.82575,0.00920578782572845,0.00818721717537776
+"accuracy_verb_object_number_agreement_rtslow","criterion","value","Mini-Norwegian","average",-0.899438485069588,-1.37275492521214,-0.423588073658208,1,0.00613800210185478,0.00692461865841643
+"accuracy_verb_object_number_agreement_rtslow","criterion","value","Mini-English","average",-0.720024338125904,-1.18764482084723,-0.262123194272377,0.99871875,0.00473052084755765,0.00564034990069506
+"accuracy_verb_object_number_agreement_rtslow","criterion","language_difference","Mini-Norwegian - Mini-English","average",-0.176907468600696,-0.84851547713922,0.486199076038142,0.69875,0.0110122912649453,0.00741097541871205
+"accuracy_verb_object_number_agreement_rtslow","criterion","change_first_to_last","Mini-Norwegian","4->6",-0.117992056635891,-0.335188174517966,0.104185285447029,0.853125,0.00214976834191344,0.00213488635771791
+"accuracy_verb_object_number_agreement_rtslow","criterion","change_first_to_last","Mini-English","4->6",0.136168191382083,-0.0848888594721303,0.357683712772524,0.88384375,0.00140677245255072,0.00138423360807574
+"accuracy_verb_object_number_agreement_rtslow","criterion","change_first_to_last_language_difference","Mini-Norwegian - Mini-English","4->6",-0.253671460177772,-0.566324788267087,0.0604918000880232,0.94490625,0.00247629691302781,0.0027300658138443

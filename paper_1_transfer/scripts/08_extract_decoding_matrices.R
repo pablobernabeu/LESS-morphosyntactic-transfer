@@ -62,14 +62,15 @@
 #    2014, TiCS, https://doi.org/10.1016/j.tics.2014.01.002). Controlled by the
 #    environment variable LES_DECODE_TIME_STEP_MS; set it to 2 to keep every sample.
 # 2. PER-TRIAL BASELINE CORRECTION (subtract each trial's own pre-stimulus mean, per
-#    channel). A classifier intercept is one constant for every trial, so it cannot
-#    absorb an offset that differs from trial to trial (slow drift, a shifted channel
-#    baseline), and step 09's discriminant has no intercept in any case. Subtracting the
-#    per-trial, per-channel pre-stimulus mean is what removes such offsets: it equalises
-#    the channel baselines across trials and conditions and prevents a decoder from
-#    exploiting baseline-period differences as if they were evoked signal -- a
-#    conservative guard consistent with standard ERP practice (Luck, 2014). We use the
-#    pre-stimulus window (time < 0) exactly as the univariate pipeline does.
+#    channel). This removes offsets that vary from trial to trial, such as slow drift.
+#    A classifier intercept is one constant for every trial and could not absorb them,
+#    and step 09's discriminant has no intercept in any case. Subtraction sets each
+#    trial's baseline mean to zero but does not make the conditions' samples equal. A
+#    difference between the conditions in that mean enters every later sample of the
+#    epoch with its sign reversed, and a difference that changes across the baseline
+#    window stays decodable (see step 09's header and ISSUES.md N21). The univariate
+#    pipeline uses the same window (time < 0) but enters its mean as a covariate (step
+#    01) and does not subtract it.
 #
 # WHAT THIS SCRIPT DOES NOT DO
 # ----------------------------

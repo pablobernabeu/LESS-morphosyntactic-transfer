@@ -2,19 +2,27 @@
 
 Research compendium for a Bayesian single-trial ERP study of third-language morphosyntactic
 transfer. Norwegian–English bilinguals learned Mini-English or Mini-Norwegian over four EEG
-sessions, from first exposure to post-consolidation retention, and three grammatical
+sessions, from the first post-training session to a post-consolidation retention test, and
+three grammatical
 properties were tracked throughout: subject–verb gender agreement, differential object
 marking, and verb–object number agreement.
 
 The rendered manuscript is [`paper_1_transfer/paper_1_morphosyntax.pdf`](paper_1_transfer/paper_1_morphosyntax.pdf).
 The study was preregistered at <https://osf.io/tjr54>.
 
-**You can reproduce every number, table and figure in the paper from this repository
+**You can reproduce every number, table and figure in the Results from this repository
 alone.** The machine-written summary tables the manuscript reads are committed under
-`paper_1_transfer/results/`, and no statistic is transcribed by hand: the manuscript
-computes each one at render time from those files. Re-fitting the models from raw EEG is a
-separate, much heavier job that needs a cluster and the raw recordings; see *Re-fitting the
-models* below.
+`paper_1_transfer/results/`, and every statistic in the Results is computed at render time
+from those files. A few values in the Method and the appendices describe checks made on the
+raw recordings (the correlation of a trial's cluster rows and the narrowing of intervals it
+caused, the Session 2 re-reference, the reconstruction of the misfiltered exports and the
+recovered Session 2 record). They are typed into the manuscript. The filter settings and
+error of the reconstruction and the event counts of the recovered Session 2 record are also
+held in `paper_1_transfer/eeg_overlay_provenance.csv` and
+`eeg_overlay_recovery_provenance.csv`, and a render-time guard, `p1_typed_guard()`, prints a
+marker in the manuscript if the text and those files disagree. No committed table holds the
+others. Re-fitting the models from raw EEG is a separate, much heavier job that needs a
+cluster and the raw recordings (see *Re-fitting the models* below).
 
 ## Layout
 
@@ -48,7 +56,10 @@ writes each one and what reads it.
 ## Reproducing the manuscript
 
 You need [Quarto](https://quarto.org) and R. The apaquarto extension is vendored under
-`paper_1_transfer/_extensions/`, so it needs no separate install.
+`paper_1_transfer/_extensions/`, so it needs no separate install. Its local changes are
+marked in the Lua filters. Its reference document also sets the Compact style, which
+pandoc gives table cells and tight lists, at 10 pt, so that Word tables match the PDF.
+Re-apply these changes after updating the extension.
 
 ```bash
 quarto render paper_1_transfer/paper_1_morphosyntax.qmd --to apaquarto-pdf
@@ -86,7 +97,7 @@ written by `_shared/R/04_provenance.R` at the moment the models are fitted, hold
 brms, cmdstanr, rstan, StanHeaders, posterior, loo, projpred, bayesplot and CmdStan versions
 that run actually loaded, together with the seeds. Where any other account of the
 environment disagrees with that file, the file is right. CmdStan, the GCC toolchain and the
-`CXXFLAGS_OPTIM = -O1` pin are not R packages, so no lockfile can carry them; they are set
+`CXXFLAGS_OPTIM = -O1` pin are not R packages, so no lockfile can carry them. They are set
 in `_shared/hpc/arc_env.sh` and explained in the runbook.
 
 ## Audit trail

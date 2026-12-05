@@ -17,8 +17,10 @@
 # The data keep every judgement trial with a finite, positive response time. With
 # LES_P1_ACC_RT_SCREEN=1 it applies the legacy (200, 4000) ms reaction-time screen as well
 # and writes accuracy_<property>_rtscreen.rds, the sensitivity analysis since 19 October
-# 2026 (ISSUES.md G06-03; until then the screen was primary). Both switches together give
-# _diversity_rtscreen.
+# 2026 (ISSUES.md G06-03; until then the screen was primary). With LES_P1_ACC_RT_SLOW=1 it
+# applies the screen's upper bound alone and writes accuracy_<property>_rtslow.rds, the
+# second sensitivity analysis (27 October 2026); the two screens cannot be combined. The
+# diversity switch composes with either, as in _diversity_rtscreen.
 # It also writes these tables to paper_1_transfer/results/, each carrying the same tags
 # (les_p1_acc_data_tag()): _accuracy_input_gaps.csv (the logfiles the extraction cannot
 # read), _accuracy_rt_screen.csv (a one-row count of the de-duplicated, otherwise-valid
@@ -47,7 +49,8 @@
 #   * participant <-> language mapping by lab-ID parity (odd = Mini-English),
 #   * de-duplication of repeated OpenSesame trial numbers,
 #   * reaction-time filter 200-4000 ms, applied to the de-duplicated trials. Since 19 October
-#     2026 it is applied only under LES_P1_ACC_RT_SCREEN=1, as a sensitivity analysis.
+#     2026 it is applied only under LES_P1_ACC_RT_SCREEN=1, as a sensitivity analysis, and
+#     its upper bound alone under LES_P1_ACC_RT_SLOW=1.
 #
 # IDENTIFYING THE JUDGEMENT TRIALS
 # --------------------------------
@@ -395,7 +398,8 @@ suppressPackageStartupMessages({
 #'   never rewrites Paper 1's reported artefacts (ISSUES.md G10-02). The returned data are
 #'   the same either way.
 #' @return One row per de-duplicated scored judgement trial with a finite, positive response
-#'   time (and, under LES_P1_ACC_RT_SCREEN=1, inside the legacy reaction-time screen),
+#'   time (and, under LES_P1_ACC_RT_SCREEN=1, inside the legacy reaction-time screen, or,
+#'   under LES_P1_ACC_RT_SLOW=1, below its upper bound),
 #'   carrying the kept log columns, the lower-cased helper columns prop_lc and
 #'   gram_lc, the recoded predictors recoded_grammaticality, recoded_mini_language and
 #'   recoded_session, participant_lab_ID, session and mini_language as factors,
@@ -498,12 +502,20 @@ build_paper1_accuracy <- function(write_side_files = TRUE) {
   # which cannot run as committed (see the header) and records no rationale for 200 and
   # 4000 ms. Until 19 October 2026 they were the primary rule. They are now the sensitivity
   # analysis (ISSUES.md G06-03), because the screen selects on the outcome and removes
-  # unequal shares of the two groups' trials, as _accuracy_rt_bands.csv records. The share
+  # unequal shares of the two groups' trials, as _accuracy_rt_bands.csv records. Under
+  # LES_P1_ACC_RT_SLOW=1 only the upper bound applies, the second sensitivity analysis
+  # (27 October 2026), which shows what the slow bound does without the fast one. The share
   # of otherwise-valid judgement trials the filter removes is written to
   # results/_accuracy_rt_screen.csv, so the manuscript reports the step with a quantity.
   n_valid <- nrow(acc)
   if (write_side_files) .les_write_rt_bands(acc)
-  rt_bounds <- if (les_p1_acc_rt_screen()) LES_P1_ACC_RT_MS else c(0, Inf)
+  rt_bounds <- if (les_p1_acc_rt_screen()) {
+    LES_P1_ACC_RT_MS
+  } else if (les_p1_acc_rt_slow()) {
+    c(0, LES_P1_ACC_RT_MS[2])
+  } else {
+    c(0, Inf)
+  }
   acc <- acc %>% filter(is.finite(response_time),
                         response_time > rt_bounds[1],
                         response_time < rt_bounds[2])

@@ -100,6 +100,7 @@ _shared/install_bayesian_dependencies.R`).
 | `03b_prior_predictive.slurm` | — | short | the representative cell's prior predictive check exported as data for the manuscript's figure (sets `LES_P1_ITEM_SLOPE=1` itself; reads step 1's data for that cell and no fit) |
 | `04_fit_accuracy.slurm` | 0–2 | long | brms Bernoulli model per property |
 | `05_summaries.slurm` | — | short | pooled diagnostics, posterior summaries, retention contrasts, prior sensitivity, and the sensitivity and criterion contrasts of the accuracy models |
+| `05b_backfill_fit_settings.slurm` | — | short | submitted by hand, once, with no fitting or summary job running. Fills the sampler settings the ERP rows of `results/_pooled_fit_metadata.csv` lack from the cached fits, refitting nothing (see the script's header). Then pull that one file |
 | `07_grand_average.slurm` | 0–5 | short | participant-balanced, time-resolved ERP waveforms per property × macroregion × miniature language × session, averaged within the nine `brain_region` clusters, baseline-corrected within participant, per session and pooled over sessions, plus the paired violation-minus-control difference waves (grand-average waveform and difference-wave figures) |
 | `07b_grand_average_electrode.slurm` | 0–5 | short | participant-balanced electrode waveforms and participant-paired violation-minus-control differences for every a priori window, miniature language and session, baseline-corrected and pooled as in 07 (group-separated scalp topographies) |
 | `08_decoding.slurm` (per_property, default) | 0–2 | long | per-property: extract the 31-channel decoding tensor, then run LOPO decoding (timecourse + session/language + cross-language + temporal generalisation). The job refuses a reduced permutation count or time step, which would overwrite the reported artefacts; the script header gives a by-hand recipe for a smoke test against a separate store |
@@ -124,6 +125,10 @@ Three further scripts sit outside the linear pipeline and are submitted by hand:
   it runs after step 01. It fits nothing and must run with every variant switch unset.
   Slurm opens a job's `-o` file before the job's own `mkdir` runs, so on a fresh deployment
   create `paper_1_transfer/hpc/logs` once before submitting anything by hand.
+  Script 00 also writes `_session_intervals.csv`, the realised spacing of the sessions. To
+  write that file alone, leaving every other table as it is, run the script with
+  `--intervals-only`, which reads only the participant key and so needs no earlier step:
+  `sbatch --clusters=htc --account=educ-intract --partition=short --time=00:15:00 --mem=2G -o paper_1_transfer/hpc/logs/00_session_intervals.out --wrap 'source _shared/hpc/arc_env.sh && Rscript paper_1_transfer/scripts/00_extract_participants.R --intervals-only'`.
 - `08b_verify_gender_decoding.slurm` is a read-only watcher. Submit it to the cluster the
   decoding job runs on, because its `afterany` dependency and its `sacct` query both
   resolve job IDs only on the cluster the watcher runs on. For a decoding job submitted in
@@ -217,6 +222,24 @@ cd ~/new_LESS && LES_CODE_COMMIT=<deployed commit> bash paper_1_transfer/hpc/00h
 Pull `eeg_reprocessing/trigger_check/results/trigger_check_cells.csv` into
 `paper_1_transfer/results/_trigger_check_cells.csv`; the manuscript's appendix reads it.
 
+### The ICA channel census
+
+`00i_ica_channels.slurm` writes `results/_ica_channels.csv`: for every participant-session
+of Sessions 2, 3, 4 and 6, the channels the ocular-correction ICA decomposed and the
+channels interpolated before it (see `../scripts/eeg_reconstruction/README.md`). It reads
+only the export headers and the Analyzer histories in the data tree, never an EEG sample. It
+runs its checks on synthetic histories first and uses the Python environment that
+`00e_submit_reprocessing.sh` built. It is one task of a few minutes, well within its 4 GB:
+
+```bash
+cd ~/new_LESS && sbatch --clusters=htc --account=educ-intract paper_1_transfer/hpc/00i_ica_channels.slurm
+```
+
+The job log lists every interpolation node with its parameters and description, so the
+readings can be checked before the file is committed. Pull it with
+`LES_PULL_APPLY=1 bash _shared/hpc/pull_results.sh paper_1_transfer _ica_channels.csv` and
+regenerate `results/CODEBOOK.md`. The appendix then prints its channel counts from it.
+
 ### Rerun every EEG stage from the admitted overlay
 
 Once the overlay is admitted, `submit_eeg_rerun.sh` regenerates every Paper 1 EEG artefact
@@ -308,6 +331,7 @@ variant run.
 | `LES_DECODE_CONFIRMATORY_ONLY` | `1` | `08` (with `LES_DECODE_ANALYSES=timecourse`) | none | compute only the confirmatory overall time-course and skip the exploratory session blocks; used for the robustness arm, which reruns the confirmatory family only. `08_decoding.slurm` refuses it unless `LES_P1_EXCLUDE_REPROCESSED=1` is also set, because the primary artefacts carry no tag and would be cut to the overall block |
 | `LES_P1_ACC_DIVERSITY` | `1` | `02`, `04` | `_diversity` | add the LHQ3 multilingual language diversity score to the accuracy models. Also data-changing: re-run `02` under it before `04`. |
 | `LES_P1_ACC_RT_SCREEN` | `1` | `02`, `04` | `_rtscreen` | apply the legacy (200, 4000) ms reaction-time screen to the judgement trials. Since 19 October 2026 this is the sensitivity analysis of `ISSUES.md` G06-03, and the reported data keep every judgement with a finite, positive response time. Data-changing: re-run `02` under it before `04`. `submit_rt_screen_switch.sh` reruns every stage of both papers that the switch changes. Paper 2's trajectory extraction refuses it. The retired `LES_P1_ACC_NO_RT_SCREEN` (`_nortscreen`, the unscreened variant from when the screen was primary) now stops every script that reads the accuracy tags. |
+| `LES_P1_ACC_RT_SLOW` | `1` | `02`, `04`; Paper 2's `02` and `04` | `_rtslow` | apply only the legacy screen's upper bound (4000 ms) to the judgement trials: the second sensitivity analysis, added on 27 October 2026, which shows what the slow bound does without the fast one. Its role was fixed before it was fitted: a result its fits do not support is graded as suggestive. Data-changing: re-run `02` under it before `04`. Paper 2's trajectory extraction honours it and writes `learning_trajectory_rtslow.rds`, which Paper 2's `04` fits under the same tag. Cannot be combined with `LES_P1_ACC_RT_SCREEN`. `submit_rt_slow.sh` submits both papers' chains. |
 | `LES_P1_ACC_MAXRANEF` | `1` | `04` | `_maxranef` | add the by-participant grammaticality x session slope to the accuracy models, the within-participant change in response bias that the reported structure omits (see the header of `scripts/04_fit_brms_accuracy.R`). Reads the reported data, so no re-extraction is needed; script 05 derives its sensitivity and criterion contrasts alongside the reported models'. |
 | `LES_P1_ACC_ITEM` | `1` | `04` | `_byitem` | add the crossed by-item term `(1 + z_recoded_grammaticality + z_recoded_session \| item_id)`, the ERP models' item term, where an item is a sentence frame (language x sentence trigger; see the header of `scripts/04_fit_brms_accuracy.R`). Needs the `item_id` column step 02 writes; composes with `LES_P1_ACC_MAXRANEF` (`_maxranef_byitem`); script 05 derives its signal-detection contrasts. Pass an explicit `-o` per variant, as for every 04 variant. |
 | `LES_PRIOR_PREDICTIVE` | `1` | `03`, `04` | `*_priorpc.png` | write a prior predictive check before fitting; changes no fit |

@@ -194,9 +194,21 @@ Rscript "paper_1_transfer/scripts/09_run_decoding.R" "${PROP}" "${LES_DECODE_ANA
 #     fitting run's provenance record carries only a default for the decoding seed, since
 #     no decoding job sets it there, so the manuscript reads the decoding seed from this
 #     record. Every array element writes the same values, so the file is idempotent.
+#     The last three rows hold the settings 09_run_decoding.R reads from the environment
+#     without this job exporting them: the discriminant's ridge, the cluster-forming level
+#     and the temporal-generalisation stride, which the Method states. Each is recorded as
+#     09 receives it. An unset variable takes 09's default, repeated here (the manuscript's
+#     dec_settings_guard() and scripts/tests/test_decoder_settings_record.R check that the
+#     two agree), and a variable set but empty stays empty, as Sys.getenv() returns it.
+#     None of the three is in the block-checkpoint fingerprint (ISSUES.md G08-02), so a run
+#     that resumes banked blocks records them as they are now, not as the blocks used them.
 NOW="$(date -u +%FT%TZ)"
-printf 'component,version,recorded_utc\nseed:LES_DECODE_SEED,%s,%s\nLES_DECODE_NPERM,%s,%s\nLES_DECODE_TIME_STEP_MS,%s,%s\n' \
+DEC_RIDGE="${LES_DECODE_RIDGE-1e-3}"
+DEC_ALPHA="${LES_DECODE_CLUSTER_ALPHA-0.05}"
+DEC_STRIDE="${LES_DECODE_TGM_STRIDE-2}"
+printf 'component,version,recorded_utc\nseed:LES_DECODE_SEED,%s,%s\nLES_DECODE_NPERM,%s,%s\nLES_DECODE_TIME_STEP_MS,%s,%s\nLES_DECODE_RIDGE,%s,%s\nLES_DECODE_CLUSTER_ALPHA,%s,%s\nLES_DECODE_TGM_STRIDE,%s,%s\n' \
     "${LES_DECODE_SEED}" "${NOW}" "${LES_DECODE_NPERM}" "${NOW}" "${LES_DECODE_TIME_STEP_MS}" "${NOW}" \
+    "${DEC_RIDGE}" "${NOW}" "${DEC_ALPHA}" "${NOW}" "${DEC_STRIDE}" "${NOW}" \
     > "${LES_STORE}/paper_1_transfer/results/_decoding_provenance${TAG}.csv"
 
 echo "[decoding array ${SLURM_ARRAY_TASK_ID}] ${PROP} finished $(date)"

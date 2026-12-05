@@ -25,6 +25,7 @@ its outputs, as Amendment 1 requires before the 0.1 Hz stage runs.
 | `reprocess.py` | Cluster entry point: `validate`, `reprocess` and `assemble` stages, provenance records |
 | `recover.py` | Cluster entry point for Amendments 2, 3, 5 and 6: recovery `gate` and `resegment` of Session 6 of lab ID 5 and Session 2 of lab ID 7, the `markers` rebuild of three missing marker files, and their `assemble` |
 | `checks/trigger_check.py` | Cluster entry point for the trigger-rule check of Amendment 5: `events` rebuilds and gates the eight 0.1 Hz comparison recordings and writes their events; `analyse` compares the epochs the five-sample rule discards with those it keeps, over all seventeen recordings. It sits in its own folder because the code digest hashes only the modules above |
+| `checks/ica_channels.py` | Cluster entry point for the census of the channels each recording's ocular-correction ICA decomposed, and of those interpolated before it, read from the histories of the trial-by-trial exports of Sessions 2, 3, 4 and 6 (ISSUES.md R1-14). It lives in `checks/` for the same reason |
 
 ## Gates (all fail-closed)
 
@@ -75,6 +76,24 @@ one-sided tests at α = .05). It refuses to run on fewer than seventeen recordin
 computed once. Its outputs feed no analysis. The module lives in `checks/` so that the code
 digest, which hashes only the modules of this folder and which every gate and provenance
 record of `reprocess.py` and `recover.py` carries, still matches the code that produced them.
+
+## ICA channel census
+
+The appendix on EEG processing says how many channels the ocular-correction ICA decomposed
+in each session. `checks/ica_channels.py` reads those counts from the histories. For every
+participant-session with trial-by-trial exports in Sessions 2, 3, 4 and 6, it follows the
+history path that each export header names through the history's own node tree, as
+`paper_1_transfer/audit/n7_01_mechanism.py` does, and takes the channel list of the Ocular
+Correction ICA node on that chain (`NamesChosenChannels`, the list `pipeline.py` applies).
+It also reads which channels any interpolation node above the ICA node interpolated. It
+writes one row per participant-session to
+`$LES_STORE/paper_1_transfer/results/_ica_channels.csv`. Where the exports lead to no single
+ICA node, or an interpolation node cannot be read, the row carries a note and no guess. The
+job log prints the parameters and description of every interpolation node met, so that
+each reading can be checked against the history. Only export headers and histories are
+read, never an EEG sample or a marker file.
+`checks/test_ica_channels.py` tests the pass on synthetic histories, and
+`paper_1_transfer/hpc/00i_ica_channels.slurm` runs both on the cluster.
 
 ## Outputs
 

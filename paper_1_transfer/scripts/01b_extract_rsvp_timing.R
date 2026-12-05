@@ -16,14 +16,17 @@
 #                                 trial shows within (0, 900] ms of the critical
 #                                 onset (the manuscript's claim is exactly one),
 # together with supporting context (per-session counts, the minimum onset of the
-# SECOND subsequent word, exclusion tallies, and provenance fields).
+# SECOND subsequent word, exclusion tallies, and provenance fields), followed by the
+# RSVP design values the Procedure states (see RSVP DESIGN VALUES below).
 #
 # paper_1_transfer/results/_rsvp_timing.csv -- the same census as ONE row, which the
 # manuscript reads. data_derived/ is not in version control, so a fresh clone would
 # otherwise render the timing sentences as pending; results/ is tracked, and the values
 # can be checked against the archive. Its columns are every scalar field of the list
 # above, under the same names, plus the per-session counts as n_trials_s<session>, the
-# exclusion tallies as n_rows_excluded_<reason>, and n_files_skipped.
+# exclusion tallies as n_rows_excluded_<reason>, and n_files_skipped. The design values
+# were added on 4 December 2026 as columns after generated_utc, so the earlier columns
+# keep their order and, for the same logs, their values.
 #
 # WHY THIS QUANTITY MATTERS
 # -------------------------
@@ -105,6 +108,45 @@
 # full-set value; the manuscript should be wired to it rather than corrected by
 # hand.
 #
+# RSVP DESIGN VALUES
+# ------------------
+# The Procedure also states the display-duration rule, the duration ranges, the asynchrony
+# between non-critical words and how many words follow the critical one. The census takes
+# them from the counted critical-word trials and from Session 2's filler sentences
+# (Experiment rows with no target word; a filler enters when it has at least two displayed
+# words and all their onsets parse, and the rest are tallied in n_filler_rows_excluded):
+#   * noncritical_duration_min_ms / _max_ms and critical_duration_min_ms / _max_ms: the
+#     range of the nominal durations (word<i>_duration) of the displayed words other than
+#     the critical one, and of the critical words;
+#   * noncritical_duration_rule_share and critical_duration_rule_share: the share of those
+#     words whose nominal duration equals max(250, 250 + 35 x (characters - 3)) ms, and
+#     that value less 40 ms for the critical word. The constants are
+#     .LES_RSVP_DURATION_RULE below, recorded as the duration_rule_* columns. A missing
+#     duration counts as not following the rule;
+#   * noncritical_soa_median_ms: the median onset-to-onset step between consecutive
+#     displayed words, leaving out the steps into and out of the critical word, whose
+#     timing the presentation script sets separately;
+#   * words_after_critical_min / _max: displayed words after the critical word, over the
+#     counted critical-word trials;
+#   * n_rows_other_target_location: Experiment rows whose target word is neither word3 nor
+#     word4. The census filter drops such rows, so this count is what lets the record
+#     contradict the Procedure's 'third or fourth position'.
+# The steps include those of the session-close duplicate rows, as the census's own counts
+# do. No plausibility bound applies to them: the census's bound excludes a trial, whereas
+# a few corrupt steps cannot move a median taken over several hundred thousand.
+#
+# How characters are counted. The presentation script does not compute the durations:
+# each session's experiment loop reads word<i>_duration, with the words, from its stimulus
+# list (session_materials/Session <n>/stimuli/experiment/, the loop's source_file), and
+# the log records those values. In the 48 lists, every one of the 136,800 durations
+# follows the rule when every character of the token counts, a sentence-final full stop
+# included ('ogsaa.', six characters, 355 ms), whereas 13% of the non-critical durations
+# fail it when the full stop is left out. No token holds a letter outside ASCII (the
+# Norwegian letters are spelt out, as in 'noekkelje' and 'ogsaa') or punctuation inside a
+# word. The count is therefore nchar(type = "chars") of the token as read (readr trims
+# surrounding white space), punctuation included. It counts code points, as Python's
+# len() does, so a token stored in decomposed form would also count its combining marks.
+#
 # OUTPUT CONTRACT
 # ---------------
 # Idempotent; writes the .rds under paper_1_transfer/data_derived/ and the one-row CSV
@@ -126,6 +168,14 @@ suppressPackageStartupMessages({
 .les_word_cols  <- paste0("word", 1:10)
 .les_dur_cols   <- paste0("word", 1:10, "_duration")
 .les_onset_cols <- paste0("time_word", 1:10)
+
+# The display-duration rule the logged durations are checked against (ms): a non-critical
+# word of n characters is shown for max(base_ms, base_ms + ms_per_character x (n -
+# free_characters)), the critical word for critical_offset_ms less (see RSVP DESIGN VALUES
+# in the header). Kept here, not in _config.R, because 08 fingerprints _config.R for the
+# decoding tensors.
+.LES_RSVP_DURATION_RULE <- c(base_ms = 250, ms_per_character = 35, free_characters = 3,
+                             critical_offset_ms = 40)
 
 #' Read one logfile with its delimiter sniffed from the header line
 #'
@@ -150,6 +200,76 @@ suppressPackageStartupMessages({
   df[, keep, drop = FALSE]
 }
 
+#' A logfile's word slots as matrices
+#'
+#' Short logs may omit trailing slots, so all ten are made to exist (absent ones behave as
+#' empty) before the token, onset and duration columns become matrices.
+#' @param df Rows of .read_one_logfile().
+#' @return A list of W (tokens), O (onsets, ms) and D (nominal durations, ms), each with one
+#'   row per row of df and one column per word slot.
+.les_rsvp_matrices <- function(df) {
+  for (col in c(.les_word_cols, .les_dur_cols, .les_onset_cols))
+    if (!col %in% names(df)) df[[col]] <- NA_character_
+  list(
+    W = as.matrix(df[, .les_word_cols]),
+    O = suppressWarnings(matrix(as.numeric(as.matrix(df[, .les_onset_cols])), nrow = nrow(df))),
+    D = suppressWarnings(matrix(as.numeric(as.matrix(df[, .les_dur_cols])), nrow = nrow(df)))
+  )
+}
+
+#' Displayed words per row
+#'
+#' Counting stops at the first empty word slot, as in the original computation, so content
+#' after a gap is ignored.
+#' @param W Token matrix of .les_rsvp_matrices().
+#' @return An integer vector, one count per row of W.
+.les_rsvp_n_words <- function(W) {
+  present <- matrix(!is.na(W) & trimws(W) != "", nrow = nrow(W))
+  n <- integer(nrow(W)); unbroken <- rep(TRUE, nrow(W))
+  for (j in seq_len(ncol(present))) {
+    unbroken <- unbroken & present[, j]
+    n <- n + unbroken
+  }
+  n
+}
+
+#' The RSVP design values a set of sentences contributes
+#'
+#' A word's characters are nchar(type = "chars") of its token, attached punctuation
+#' included (see RSVP DESIGN VALUES in the header for the evidence).
+#' @param W,D,O Token, nominal-duration and onset matrices of .les_rsvp_matrices(), one row
+#'   per sentence.
+#' @param n_words Displayed words per row (.les_rsvp_n_words()).
+#' @param cp The critical word's position per row, NA for a sentence without one.
+#' @param rule The duration rule, .LES_RSVP_DURATION_RULE.
+#' @return A list over the displayed words and steps of the rows: noncritical_ms and
+#'   noncritical_rule (the non-critical words' nominal durations, and whether each equals
+#'   the rule; a missing duration does not), critical_ms and critical_rule (the same for
+#'   the critical words, against the rule less critical_offset_ms), steps_ms (onset-to-onset
+#'   steps between consecutive displayed words, leaving out the steps into and out of the
+#'   critical word) and words_after (displayed words after the critical word, one per row
+#'   that has one).
+.les_rsvp_design <- function(W, D, O, n_words, cp, rule = .LES_RSVP_DURATION_RULE) {
+  # Matrices are column-major, so the per-row vectors n_words and cp recycle down the rows.
+  slot  <- col(W)
+  shown <- slot <= n_words
+  crit  <- !is.na(cp) & slot == cp
+  chars <- nchar(W, type = "chars")
+  expected <- pmax(rule[["base_ms"]], rule[["base_ms"]] +
+                     rule[["ms_per_character"]] * (chars - rule[["free_characters"]])) -
+    rule[["critical_offset_ms"]] * crit
+  follows <- !is.na(D) & !is.na(expected) & abs(D - expected) < 1e-9
+  noncrit <- shown & !crit
+  is_crit <- shown & crit
+  from <- slot[, -ncol(W), drop = FALSE]
+  step_in <- from + 1L <= n_words & (is.na(cp) | (from != cp & from + 1L != cp))
+  steps <- O[, -1L, drop = FALSE] - O[, -ncol(O), drop = FALSE]
+  list(noncritical_ms = D[noncrit], noncritical_rule = follows[noncrit],
+       critical_ms = D[is_crit], critical_rule = follows[is_crit],
+       steps_ms = steps[step_in],
+       words_after = (n_words - cp)[!is.na(cp)])
+}
+
 # =============================================================================
 # Walk every critical-word trial and collect the post-critical onset offsets
 # =============================================================================
@@ -158,14 +278,15 @@ suppressPackageStartupMessages({
 #'
 #' Takes no arguments. Reads every *.csv logfile of the sessions in LES_ERP_SESSIONS
 #' (behavioural_lab_path()); writes nothing.
-#' @return A named list of 16 fields: the scalars n_trials, next_onset_min_ms,
+#' @return A named list of 34 fields: the scalars n_trials, next_onset_min_ms,
 #'   next_onset_max_ms, next_onset_median_ms, max_onsets_within_900ms,
 #'   min_onsets_within_900ms, n_trials_exactly_one_onset_within_900ms,
 #'   second_onset_min_ms, n_duplicate_rows and n_files_read; n_trials_by_session, a table
 #'   of counted trials by session; skipped_files, the base names of logs without the
-#'   needed columns; n_rows_excluded, a named integer vector of the exclusion tallies; and
-#'   the provenance strings source_dir, window_rule and generated_utc (the wall-clock time
-#'   of the run).
+#'   needed columns; n_rows_excluded, a named integer vector of the exclusion tallies; the
+#'   provenance strings source_dir, window_rule and generated_utc (the wall-clock time
+#'   of the run); and the 18 scalar design values of RSVP DESIGN VALUES in the header,
+#'   from noncritical_duration_min_ms to duration_rule_critical_offset_ms.
 build_rsvp_timing <- function() {
 
   sessions <- LES_ERP_SESSIONS                       # c(2, 3, 4, 6)
@@ -190,6 +311,12 @@ build_rsvp_timing <- function() {
   excl <- c(missing_onset = 0L, missing_duration = 0L,
             no_following_word = 0L, soa_out_of_range = 0L)
 
+  # The design values' contributions per file (.les_rsvp_design()), from the counted
+  # critical-word trials and from the filler sentences, and the Experiment rows the
+  # critical-word filter drops.
+  design_critical <- list(); design_filler <- list()
+  n_filler <- 0L; n_filler_excluded <- 0L; n_other_location <- 0L
+
   for (k in seq_along(files)) {
     df <- .read_one_logfile(files[[k]])
     if (!all(c("session_part", "target_word_location", "time_word1") %in% names(df))) {
@@ -197,36 +324,50 @@ build_rsvp_timing <- function() {
       next
     }
 
+    # Before the critical-word filter below: the Experiment rows it drops, for the design
+    # values. A filler sentence has no target word; a row naming another one is counted.
+    expt <- !is.na(df$session_part) & df$session_part == "Experiment"
+    n_other_location <- n_other_location +
+      sum(expt & !is.na(df$target_word_location) &
+            !df$target_word_location %in% c("word3", "word4"))
+    fill <- df[expt & is.na(df$target_word_location), , drop = FALSE]
+    if (nrow(fill)) {
+      fm <- .les_rsvp_matrices(fill)
+      fn <- .les_rsvp_n_words(fm$W)
+      # Each displayed word's onset must parse, as for a critical-word trial.
+      onsets_ok <- vapply(seq_len(nrow(fill)),
+                          function(i) !anyNA(fm$O[i, seq_len(fn[i])]), logical(1))
+      use <- fn >= 2L & onsets_ok
+      n_filler <- n_filler + sum(use)
+      n_filler_excluded <- n_filler_excluded + sum(!use)
+      design_filler[[k]] <- .les_rsvp_design(fm$W[use, , drop = FALSE], fm$D[use, , drop = FALSE],
+                                             fm$O[use, , drop = FALSE], fn[use],
+                                             rep(NA_integer_, sum(use)))
+    }
+
     df <- df[!is.na(df$session_part) & df$session_part == "Experiment" &
                !is.na(df$target_word_location) &
                df$target_word_location %in% c("word3", "word4"), , drop = FALSE]
     if (!nrow(df)) next
 
-    # Ensure all ten word/onset/duration slots exist as columns (short logs may
-    # omit trailing ones); absent slots behave as empty.
-    for (col in c(.les_word_cols, .les_dur_cols, .les_onset_cols))
-      if (!col %in% names(df)) df[[col]] <- NA_character_
-
-    W <- as.matrix(df[, .les_word_cols])                              # tokens
-    O <- suppressWarnings(matrix(as.numeric(as.matrix(df[, .les_onset_cols])),
-                                 nrow = nrow(df)))                     # onsets (ms)
-    D <- suppressWarnings(matrix(as.numeric(as.matrix(df[, .les_dur_cols])),
-                                 nrow = nrow(df)))                     # durations (ms)
+    # All ten word/onset/duration slots, as matrices (.les_rsvp_matrices()).
+    m <- .les_rsvp_matrices(df)
+    W <- m$W                                                           # tokens
+    O <- m$O                                                           # onsets (ms)
+    D <- m$D                                                           # durations (ms)
     cp <- ifelse(df$target_word_location == "word3", 3L, 4L)
+    # Number of displayed words: stop at the first empty word slot (.les_rsvp_n_words()).
+    n_w <- .les_rsvp_n_words(W)
 
     n_i   <- nrow(df)
     f_on  <- rep(NA_real_, n_i); s_on <- rep(NA_real_, n_i)
     n_900 <- rep(NA_integer_, n_i); d_key <- rep(NA_character_, n_i)
 
     for (i in seq_len(n_i)) {
-      # Number of displayed words: stop at the first empty word slot (matches
-      # the original computation; trailing content after a gap is ignored). A row with
-      # fewer than two words falls through to the tallies below (seq_len(0) is empty, and
-      # cp >= n_words then holds), so it is counted as an exclusion, never dropped
-      # silently (ISSUES.md, G05-11).
-      present <- !is.na(W[i, ]) & trimws(W[i, ]) != ""
-      first_gap <- match(FALSE, present)
-      n_words <- if (is.na(first_gap)) 10L else first_gap - 1L
+      # A row with fewer than two words falls through to the tallies below (seq_len(0) is
+      # empty, and cp >= n_words then holds), so it is counted as an exclusion, never
+      # dropped silently (ISSUES.md, G05-11).
+      n_words <- n_w[i]
 
       ons <- O[i, seq_len(n_words)]
       if (anyNA(ons)) { excl["missing_onset"] <- excl["missing_onset"] + 1L; next }
@@ -250,6 +391,10 @@ build_rsvp_timing <- function() {
     acc$n_within_900[[k]] <- n_900[counted]
     acc$session[[k]]      <- rep(session_of[[k]], sum(counted))
     acc$dup_key[[k]]      <- d_key[counted]
+    design_critical[[k]]  <- .les_rsvp_design(W[counted, , drop = FALSE],
+                                              D[counted, , drop = FALSE],
+                                              O[counted, , drop = FALSE],
+                                              n_w[counted], cp[counted])
   }
 
   first_onset   <- unlist(acc$first_onset,  use.names = FALSE)
@@ -257,6 +402,17 @@ build_rsvp_timing <- function() {
   n_within_900  <- unlist(acc$n_within_900, use.names = FALSE)
   trial_session <- unlist(acc$session,      use.names = FALSE)
   dup_key       <- unlist(acc$dup_key,      use.names = FALSE)
+
+  pick <- function(field) unlist(lapply(c(design_critical, design_filler), `[[`, field),
+                                 use.names = FALSE)
+  nc_ms <- pick("noncritical_ms"); nc_rule <- pick("noncritical_rule")
+  cr_ms <- pick("critical_ms");    cr_rule <- pick("critical_rule")
+  steps <- pick("steps_ms");       after   <- pick("words_after")
+  # NA, not Inf or NaN, when there is nothing to summarise.
+  lo    <- function(x) if (any(!is.na(x))) min(x, na.rm = TRUE) else NA_real_
+  hi    <- function(x) if (any(!is.na(x))) max(x, na.rm = TRUE) else NA_real_
+  share <- function(x) if (length(x)) mean(x) else NA_real_
+  rule  <- .LES_RSVP_DURATION_RULE
 
   list(
     # --- the manuscript's four numbers ---------------------------------------
@@ -278,7 +434,27 @@ build_rsvp_timing <- function() {
     source_dir    = "data/raw data/behavioural data from lab sessions",
     window_rule   = sprintf("subsequent onsets counted when offset is in (0, %d] ms",
                             LES_P1_RSVP_WINDOW_MS),
-    generated_utc = format(Sys.time(), tz = "UTC", usetz = TRUE)
+    generated_utc = format(Sys.time(), tz = "UTC", usetz = TRUE),
+    # --- RSVP design values (see the header), after the provenance so that the -----
+    # --- earlier columns of the one-row CSV keep their order ------------------------
+    noncritical_duration_min_ms     = lo(nc_ms),
+    noncritical_duration_max_ms     = hi(nc_ms),
+    critical_duration_min_ms        = lo(cr_ms),
+    critical_duration_max_ms        = hi(cr_ms),
+    noncritical_duration_rule_share = share(nc_rule),
+    critical_duration_rule_share    = share(cr_rule),
+    noncritical_soa_median_ms       = if (length(steps)) stats::median(steps) else NA_real_,
+    words_after_critical_min        = lo(after),
+    words_after_critical_max        = hi(after),
+    n_noncritical_words             = length(nc_rule),
+    n_noncritical_steps             = length(steps),
+    n_filler_sentences              = n_filler,
+    n_filler_rows_excluded          = n_filler_excluded,
+    n_rows_other_target_location    = n_other_location,
+    duration_rule_base_ms           = rule[["base_ms"]],
+    duration_rule_ms_per_character  = rule[["ms_per_character"]],
+    duration_rule_free_characters   = rule[["free_characters"]],
+    duration_rule_critical_offset_ms = rule[["critical_offset_ms"]]
   )
 }
 
@@ -346,6 +522,18 @@ build_rsvp_timing <- function() {
           "; rows excluded: ",
           paste(names(timing$n_rows_excluded), unname(timing$n_rows_excluded),
                 sep = "=", collapse = ", "))
+  message("[rsvp_timing] design values: non-critical durations ",
+          timing$noncritical_duration_min_ms, "--", timing$noncritical_duration_max_ms,
+          " ms (share following the rule ", format(timing$noncritical_duration_rule_share),
+          " of ", timing$n_noncritical_words, "), critical ",
+          timing$critical_duration_min_ms, "--", timing$critical_duration_max_ms,
+          " ms (share ", format(timing$critical_duration_rule_share),
+          "); non-critical SOA median ", format(timing$noncritical_soa_median_ms),
+          " ms over ", timing$n_noncritical_steps, " steps; words after the critical word ",
+          timing$words_after_critical_min, "--", timing$words_after_critical_max,
+          "; filler sentences ", timing$n_filler_sentences, " (excluded ",
+          timing$n_filler_rows_excluded, "); Experiment rows with another target word ",
+          timing$n_rows_other_target_location, ".")
 }
 
 if (sys.nframe() == 0L) .run()

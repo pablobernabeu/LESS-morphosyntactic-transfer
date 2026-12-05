@@ -165,3 +165,31 @@ split-half on the grammatical and ungrammatical trials, the leave-one-out grand-
 compared with; step 3's header gives the figures quoted in 2026 beside the reproducible ones.
 Steps 20 to 22 were not re-run in full, because the lme4 fits take hours; `make_audit_tables.py`
 takes the projection from the archived `projection_summary.csv` of 17 September.
+
+## Language of instruction
+
+`instruction_screens.R` (ISSUES.md R1-17) counts, by miniature language and session, which
+of the two sets of instruction screens the lab logs recorded (`time_<phase>_instructions` or
+`time_<phase>_instructions_en`), and writes `results/_instruction_screens.csv`. It writes
+counts only. It reads the logs in a minute or two, as a short job submitted from the
+project root on the cluster:
+
+```bash
+sbatch --clusters=htc --account=educ-intract --partition=short --time=00:30:00 --mem=4G \
+  -o paper_1_transfer/hpc/logs/instruction_screens.out \
+  --wrap 'source _shared/hpc/arc_env.sh && Rscript paper_1_transfer/audit/instruction_screens.R'
+```
+
+Then pull the table with
+`LES_PULL_APPLY=1 bash _shared/hpc/pull_results.sh paper_1_transfer _instruction_screens.csv`.
+
+## Long critical words
+
+`long_critical_words.py` (ISSUES.md R1-13) counts, in the experiment lists of the Norway
+site for Sessions 2, 3, 4 and 6, the sentences whose critical word has ten or more
+characters, by property and grammaticality, and writes `results/_long_critical_words.csv`.
+After such a word, the next word began later than the usual 750 ms, so the Procedure's
+statement that the conditions do not differ in programmed timing rests on these counts.
+The lists are stimulus materials, with no participant data, and the script reads them in
+seconds, from the working tree or, in a sparse checkout, through `git show`:
+`python -I paper_1_transfer/audit/long_critical_words.py`.

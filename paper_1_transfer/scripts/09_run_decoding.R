@@ -8,7 +8,7 @@
 #       Per-time-point Grammatical-vs-Ungrammatical decoding AUC with a permutation
 #       chance distribution and cluster-based permutation significance, computed with
 #       leave-one-participant-out (LOPO) cross-validation. Also the session-resolved
-#       and language-resolved variants (the multivariate transfer test).
+#       and language-resolved variants.
 #   <property>_decoding_generalization.csv
 #       Cross-language generalisation (train Mini-Norwegian -> test Mini-English and
 #       vice versa).
@@ -144,12 +144,15 @@ suppressPackageStartupMessages({
 # temporal-generalisation outputs are reproducible only when they run after a complete
 # time-course at the same LES_DECODE_NPERM, as `all` runs them; running either stage on
 # its own, or after a time-course at another B, draws different undersamples (ISSUES.md
-# G08-07). Only the seed, LES_DECODE_NPERM and LES_DECODE_TIME_STEP_MS are recorded,
-# by hpc/08_decoding.slurm in results/_decoding_provenance.csv. LES_DECODE_RIDGE,
-# LES_DECODE_CLUSTER_ALPHA and LES_DECODE_TGM_STRIDE are recorded nowhere and are not in
-# the block-checkpoint fingerprint (.les_tc_fingerprint()), so changing one while
-# checkpoints computed under another value exist would resume those blocks unchanged
-# (ISSUES.md G08-02). Leave them at their defaults for any run that resumes.
+# G08-07). hpc/08_decoding.slurm records the seed, LES_DECODE_NPERM and
+# LES_DECODE_TIME_STEP_MS in results/_decoding_provenance.csv, and since December 2026 also
+# LES_DECODE_RIDGE, LES_DECODE_CLUSTER_ALPHA and LES_DECODE_TGM_STRIDE as the job's
+# environment gives them. The committed records of the October runs predate that and hold
+# only the first three, so the manuscript checks the other three against this script's
+# defaults (dec_settings_guard()). None of the three is in the block-checkpoint fingerprint
+# (.les_tc_fingerprint()), so changing one while checkpoints computed under another value
+# exist would resume those blocks unchanged (ISSUES.md G08-02). Leave them at their defaults
+# for any run that resumes.
 LES_DECODE_SEED   <- as.integer(Sys.getenv("LES_DECODE_SEED", unset = "20260702"))
 # >= 1000 permutations for the chance/cluster null, so the minimum attainable cluster
 # p (1/(nperm+1)) and the tail feeding the Benjamini-Hochberg FDR are stable near
@@ -698,13 +701,16 @@ LES_DECODE_CONFIRMATORY <- "overall"
     bal <- .les_balance_train(part[tr], y[tr])
     if (length(bal) < 4) next
     tr_idx <- tr[bal]
-    # Fit one LDA per training time; then score every test time with each.
+    # Fit one LDA per training time; then score every test time with each. A training time
+    # without enough complete trials keeps an empty slot: fits[a] <- list(NULL) keeps the
+    # list at length m, where fits[[a]] <- NULL would delete the slot and, at the last
+    # training time, leave fits[[m]] out of bounds below.
     fits <- vector("list", m)
     for (a in seq_len(m)) {
       Ptr <- X[tr_idx, , keep_t[a]]
       okr <- stats::complete.cases(Ptr)
-      fits[[a]] <- if (sum(okr) >= 4 && length(unique(y[tr_idx][okr])) == 2)
-        .les_lda_fit(Ptr[okr, , drop = FALSE], y[tr_idx][okr]) else NULL
+      fits[a] <- list(if (sum(okr) >= 4 && length(unique(y[tr_idx][okr])) == 2)
+        .les_lda_fit(Ptr[okr, , drop = FALSE], y[tr_idx][okr]) else NULL)
     }
     for (b in seq_len(m)) {
       Pte <- X[te, , keep_t[b]]; oke <- stats::complete.cases(Pte)
@@ -789,7 +795,8 @@ LES_DECODE_CONFIRMATORY <- "overall"
 # other arm's files survive (a bare `_tc_ckpt_<property>_*` also matches the robustness
 # arm's `_tc_ckpt_<property>_exclreproc_*`):
 #   data_derived/_tc_ckpt_<property><tag>_overall.rds, ..._session_*.rds
-#   data_derived/_tc_part_<property><tag>_overall.rds, ..._session_*.rds
+#   data_derived/_tc_part_<property><tag>_overall.rds (only the overall block writes a
+#   within-block partial, and the session blocks are banked whole)
 # where <tag> is empty for the primary analysis and _exclreproc for the robustness arm.
 #' Fingerprint that keys a property's block checkpoints and partials.
 #' @param d the list returned by .les_complete_trials().
@@ -913,8 +920,8 @@ run_timecourse <- function(property) {
   }
 
   # (a) Session-resolved: decode within each session separately (attrition permitting)
-  #     to test whether decoding grows across Sessions 2, 3, 4 and 6, so that the
-  #     accuracy trajectory serves as a multivariate index of learning.
+  #     to describe decoding within each session. No contrast across sessions is
+  #     computed here.
   #     The floor of 20 trials is a pragmatic minimum rather than a derived one. It is
   #     set above what the fold guards below strictly need (>= 3 participants, and a
   #     balanced training set of >= 4 rows from >= 2 participants carrying both classes),
@@ -935,9 +942,9 @@ run_timecourse <- function(property) {
     out[[paste0("session_", s)]] <- tc
   }
 
-  # (a', transfer) Session x language: decode within each session x language cell, so
-  #     that the language contrast in the session slope tests whether the growth differs
-  #     by language. That contrast is the multivariate transfer test. The same 20-trial
+  # (a', transfer) Session x language: decode within each session x language cell, to
+  #     describe decoding within each cell. No contrast across cells is computed here.
+  #     The same 20-trial
   #     and 3-participant floors apply, but a cell that fails them is dropped silently
   #     here, because a property is not presented before its own training session and so
   #     several of these cells are empty by design rather than by attrition.

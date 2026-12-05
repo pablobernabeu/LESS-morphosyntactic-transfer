@@ -20,17 +20,18 @@ Authoritative detail lives in the script headers, the manuscript Methods, and `.
 | Step | Script | Runs | What |
 |---|---|---|---|
 | config | `scripts/_config.R` | — | analysis grid: 3 properties × 3 windows (200–500 / 300–600 / 400–900 ms) × 2 macroregions (lateral, midline) = **18 ERP cells**; model-ID naming |
-| 0 | `scripts/00_extract_participants.R` | HPC (store) | participant flow, demographics and the further languages reported (`_sample_flow.csv`, `_participants.csv`, `_participants_other_languages.csv`), written to both papers' `results/` so the two cannot drift. **Runs after step 2**: it counts participants in step 2's accuracy files, Paper 2's derived files (its steps 01-03) and `data/EEG_trial_count_per_condition.csv`, so it runs where both papers' `data_derived/` exist |
+| 0 | `scripts/00_extract_participants.R` | HPC (store) | participant flow, demographics and the further languages reported (`_sample_flow.csv`, `_participants.csv`, `_participants_other_languages.csv`), written to both papers' `results/` so the two cannot drift, and the realised session intervals (`_session_intervals.csv`, this paper's `results/` only, which Paper 2's manuscript also reads), from the session dates in the participant key. `les_write_session_intervals()` writes the intervals alone. **Runs after step 2**: it counts participants in step 2's accuracy files, Paper 2's derived files (its steps 01-03) and `data/EEG_trial_count_per_condition.csv`, so it runs where both papers' `data_derived/` exist |
 | 0b | `scripts/00b_audit_participant_flow.R` | HPC (store) | per-participant × per-stage presence matrix and a consistency check on the stage totals (`_participant_matrix.csv`, `_flow_inconsistencies.csv`), written to both papers' `results/`. Runs after step 0, whose flow it reconciles, and needs the same inputs |
 | 0c | `scripts/00c_extract_erp_retention.R` | local/HPC | retained single-trial EEG per modelled cell (`_erp_trial_retention.csv`) and the share of the Session-3 observations held by the mis-filtered datasets (`_misfiltered_share.csv`), so the Method injects both numbers |
 | 0d | `scripts/00d_extract_training_gate_flow.R` | local | audit reconstruction of first- and second-attempt post-training comprehension outcomes (`_training_gate_flow.csv`), written to both papers' `results/`; neither manuscript reports it because its counts do not reconcile with Session-4 attendance |
 | 1 | `scripts/01_extract_erp_single_trials.R` | **HPC** | 18 single-trial ERP `.rds`, one row per trial (the equally weighted mean of the macroregion's clusters; per-participant z-scored amplitude; baseline-as-covariate; unit-tested in `scripts/tests/`). Reads the exports through the vendored importer `scripts/_eeg_import.R`, which applies the Session-2 reference correction and admits reprocessed files only through `eeg_overlay_manifest.csv` |
-| 1b | `scripts/01b_extract_rsvp_timing.R` | local | census of post-critical word-onset latencies over the raw OpenSesame logs (`rsvp_timing_overlap.rds`, with its scalar fields as one tracked row in `_rsvp_timing.csv`), the reproducible source of the Method's RSVP stimulus-overlap disclosure |
+| 1b | `scripts/01b_extract_rsvp_timing.R` | local | census of post-critical word-onset latencies over the raw OpenSesame logs (`rsvp_timing_overlap.rds`, with its scalar fields as one tracked row in `_rsvp_timing.csv`), the reproducible source of the Method's RSVP stimulus-overlap disclosure and of the Procedure's RSVP design values (display-duration ranges and rule, asynchrony between non-critical words, words after the critical word) |
 | 2 | `scripts/02_extract_accuracy.R` | local/HPC | 3 accuracy `.rds`, one per property, written to `data_derived/` (with the `item_id` the by-item accuracy variant uses), plus the reaction-time screen (`_accuracy_rt_screen.csv`), per-session sentence inventory (`_accuracy_sentence_inventory.csv`), item inventory (`_accuracy_item_inventory.csv`), input-gap census (`_accuracy_input_gaps.csv`) and participant-balanced group descriptives (`_accuracy_by_language.csv`) |
 | 3 | `scripts/03_fit_brms_erp.R` | **HPC** | Gaussian brms per cell |
 | 3b | `scripts/03b_export_prior_predictive.R` | **HPC** | the representative cell's prior predictive check as data (`_prior_predictive_check.csv` and `_prior_predictive_check_meta.csv`), from which the manuscript draws its prior predictive figure; a prior-only model that reads the cell's step-1 data and no fit |
 | 4 | `scripts/04_fit_brms_accuracy.R` | **HPC** | Bernoulli brms per property |
 | 5 | `scripts/05_posterior_summaries_and_contrasts.R` | **HPC** | pooled CSVs (`_pooled_convergence.csv`, `_pooled_posterior_summaries.csv`, `_pooled_fit_metadata.csv`), the S4→S6 retention contrasts (`_retention_contrasts.csv`), the first-session language advantage (`_first_session_language_advantage.csv`), the prior sensitivity (`_prior_sensitivity.csv`) and the accuracy models' sensitivity and criterion contrasts (`_accuracy_sdt_contrasts.csv`) |
+| 5b | `scripts/05b_backfill_fit_settings.R` | **HPC** | **Submitted by hand, once** (`hpc/05b_backfill_fit_settings.slurm`). Fills the sampler settings that the ERP rows of `_pooled_fit_metadata.csv` lack (chains, iterations, seed, `adapt_delta`, `max_treedepth`, sampling start, formula), because those fits predate the record, by reading each cached fit. It refits nothing and changes no other cell or row. The same fields go into each fit's `_fitmeta.rds`, so a later step 5 keeps them |
 | 7 | `scripts/07_extract_grand_average_waveforms.R` | **HPC** | participant-balanced, time-resolved ERP waveforms by miniature language and session, averaged within the nine `brain_region` clusters, for the grand-average and difference-wave figures; uses the configured primary EEG exclusions |
 | 7b | `scripts/07b_extract_grand_average_by_electrode.R` | **HPC** | participant-balanced waveforms by miniature language, session and electrode, plus participant-paired ungrammatical-minus-grammatical summaries (violation minus control) for all a priori windows; feeds the group-separated scalp topographies and uses the configured primary EEG exclusions |
 | 7c | `scripts/07c_extract_electrode_coordinates.R` | local | scalp coordinates of the recording montage, read from the study's own BrainVision headers (`_electrode_coordinates.csv`), for the topography figure |
@@ -150,7 +151,7 @@ Two blockers worth knowing about:
    the library, so R stays on the system library until someone runs `renv::restore()`. Do not
    run it here. `renv.lock` records the R side
    of the cluster fitting environment (Linux, R 4.5.1, brms 2.23.0, cmdstanr 0.9.0), and this
-   box runs R 4.6.1 on Windows, so a restore would try to build packages pinned for a
+   box runs R 4.6.2 on Windows, so a restore would try to build packages pinned for a
    different R and platform. One lockfile cannot serve both. CmdStan and the compiler are not
    R packages and so are not in the lockfile at all; they are pinned in `../HPC_RUNBOOK.md`
    and recorded per run in `results/_provenance.csv`. The render environment is recorded in
@@ -158,8 +159,8 @@ Two blockers worth knowing about:
    point `R_PROFILE_USER` at `paper_1_transfer/.render_profile.R`, which is kept empty for
    exactly that purpose. `Rscript` is not on this box's PATH, so call the interpreter by full
    path and add `--vanilla`: in PowerShell,
-   `& "C:\Program Files\R\R-4.6.1\bin\Rscript.exe" --vanilla <script>.R`; in Git Bash,
-   `"/c/Program Files/R/R-4.6.1/bin/Rscript.exe" --vanilla <script>.R`. Every bare `Rscript`
+   `& "C:\Program Files\R\R-4.6.2\bin\Rscript.exe" --vanilla <script>.R`; in Git Bash,
+   `"/c/Program Files/R/R-4.6.2/bin/Rscript.exe" --vanilla <script>.R`. Every bare `Rscript`
    elsewhere in this file is shorthand for that call.
 
 2. **PDF needs LaTeX packages TinyTeX lacked, and its default mirror fails.** On this Windows/MINGW64
@@ -210,15 +211,18 @@ rewrites it, sensitivity runs included, unless `LES_PROVENANCE_SKIP=1` is set, s
 `recorded_utc` says which run wrote it last. The per-fit R, brms, cmdstanr and CmdStan
 versions are in `results/_pooled_fit_metadata.csv`. The decoding seed the manuscript
 reports is read from `results/_decoding_provenance.csv`, which `hpc/08_decoding.slurm`
-writes. The R side of the same environment is pinned in the repository's `renv.lock`.
+writes. Records written by decoding runs after October 2026 also hold the ridge, the
+cluster-forming level and the temporal-generalisation stride, and the Method prints them
+from the record. The R side of the same environment is pinned in the repository's `renv.lock`.
 
 ## Environment (Windows dev box)
 
-- R 4.6.1 at `C:\Program Files\R\R-4.6.1\bin\Rscript.exe`, which is not on PATH, so call it
-  by full path. The packages the manuscripts load were, on 4 October 2026: ggplot2 4.0.3,
+- R 4.6.2 at `C:\Program Files\R\R-4.6.2\bin\Rscript.exe`, which is not on PATH, so call it
+  by full path, and point Quarto at it with `QUARTO_R` (an older R 4.6.0 is also installed).
+  The packages the manuscripts load were, on 4 December 2026: ggplot2 4.0.3,
   dplyr 1.2.1, readr 2.2.0, scales 1.4.0, patchwork 1.3.2, papaja 0.1.5, mgcv 1.9.4,
   posterior 1.7.0, brms 2.23.0, knitr 1.51, rmarkdown 2.31, here 1.0.2, tinytex 0.60 and
-  pdftools, plus [`depictr` 0.3.0](https://CRAN.R-project.org/package=depictr),
+  pdftools 3.9.0, plus [`depictr` 0.3.0](https://CRAN.R-project.org/package=depictr),
   which supplies the figure theme and the
   Okabe–Ito palette both manuscripts use. The `depictr` load is guarded, so a render without
   it still succeeds, but every figure silently falls back to `theme_minimal()` and a
@@ -227,13 +231,15 @@ writes. The R side of the same environment is pinned in the repository's `renv.l
   is not: this box has rstan and StanHeaders 2.39.0.9000 and loo 2.10.1 against the cluster's
   2.32.7, 2.32.10 and 2.9.0. Nothing in this compendium fits models locally, and `projpred`,
   `eegUtils` and `osfr` are absent here.
-- Quarto 1.10.18 at `C:\Program Files\Quarto\bin\quarto.exe`, which is the `quarto` found on
+- Quarto 1.11.9 at `C:\Program Files\Quarto\bin\quarto.exe`, which is the `quarto` found on
   PATH and therefore the one the render recipe above invokes. An older standalone 1.9.37 also
   sits under the user profile and is not what renders these manuscripts. It bundles pandoc
   3.10. knitr 1.51 supplies the render engine. The `apaquarto` extension the `.qmd`
   format depends on is vendored under each paper's `_extensions/` (5.0.18, with local
-  patches to `frontmatter.lua` that differ between the two papers; ISSUES.md X2-01), so it
-  needs no separate install. These versions are recorded here in prose on purpose:
+  patches to `frontmatter.lua` that differ between the two papers; ISSUES.md X2-01, and a
+  reference document whose Compact style, which pandoc gives table cells and tight lists,
+  is set at 10 pt so that Word tables match the PDF), so it needs no separate install.
+  Re-apply these changes after updating the extension. These versions are recorded here in prose on purpose:
   `renv.lock` pins the cluster fitting environment and must not be restored on this box.
   The figures and tables are computed at render time from the tracked CSVs, so these are
   the versions behind them; the fitted numbers come from the cluster environment recorded

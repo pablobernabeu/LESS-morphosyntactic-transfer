@@ -17,11 +17,11 @@ sessions of the Paper 2 flow stages. Scripts 00d, 07c and 10 use nothing from `_
 and source only `00_paths.R` and `03_data_manifest.R`.
 
 The numbering has no step 6, and a letter suffix means a script added beside an existing
-stage (`00b`, `00c`, `00d`, `01b`, `07b`, `07c`, `09b`), which is why it does not take a
-number of its own.
+stage (`00b`, `00c`, `00d`, `01b`, `05b`, `07b`, `07c`, `09b`), which is why it does not
+take a number of its own.
 Nothing reads a script by position in a directory listing, so the gaps are harmless.
 
-Eight files sit outside the numbered chain:
+Nineteen files sit outside the numbered chain:
 
 - `test_exclusion_guard.R` is the regression test for the mis-filtered-dataset exclusion
   and its staleness guard, for the decoding defaults (seed, permutation count, time step)
@@ -45,6 +45,35 @@ Eight files sit outside the numbered chain:
   of gender agreement and the robustness sentence) on synthetic time-courses. It takes the
   helpers from `../paper_1_morphosyntax.qmd` with `knitr::purl()`, so run it after editing
   them.
+- `tests/test_fit_settings_backfill.R` checks step 5b's filling of the sampler settings on
+  synthetic records and a mocked fit, and the manuscript's guard that compares the recorded
+  settings with those the Method states. Run it after editing either.
+- `tests/test_decoder_settings_record.R` checks the record of the decoder's ridge,
+  cluster-forming level and temporal-generalisation stride: the job step that writes it,
+  the Method's phrases that print it, and the guard that compares the typed values with
+  09's defaults and with `../hpc/08_decoding.slurm`. Run it after editing any of them.
+- `tests/test_guards_prose.R` checks the render-time guards on typed claims of the
+  Results and Strength of evidence, silent on the committed results and marked once the
+  result each protects changes.
+- `tests/test_ica_channels_prose.R` checks the appendix sentences on the channels the
+  ocular-correction ICA decomposed, and their guard, against the census.
+- `tests/test_instruction_screens.R` checks the helpers of
+  `../audit/instruction_screens.R` on synthetic logs.
+- `tests/test_rsvp_design.R` checks step 1b's RSVP design values on synthetic logs, the
+  Procedure's helpers that print them, and the guard on the count of long critical words.
+- `tests/test_temporal_generalization.R` checks the temporal-generalisation decoder of step
+  9 on synthetic tensors, including a training time without enough trials.
+- `tests/test_rt_screen_prose.R` checks the prose on the two reaction-time sensitivity
+  analyses against the reported fits, and its guards on perturbed contrasts.
+- `tests/test_trigger_check_prose.R` checks the appendix and Limitations sentences on the
+  trigger-rule check against its table.
+- `05b_backfill_fit_settings.R` is submitted by hand, once, as
+  `../hpc/05b_backfill_fit_settings.slurm`. It fills the sampler settings that the ERP rows
+  of `../results/_pooled_fit_metadata.csv` lack, reading them from the cached fits, and
+  refits nothing. Its header says what it writes and what it refuses.
+- `tests/test_session_intervals.R` checks step 0's reading of the session dates and its
+  `_session_intervals.csv` on a synthetic participant key, and the manuscript's sentence and
+  guard on the realised session spacing.
 - `09b_assemble_confirmatory_timecourse.R` is opt-in, described below.
 
 ## Where the data are
@@ -85,7 +114,9 @@ rewrites it, sensitivity runs included, unless `LES_PROVENANCE_SKIP=1` is set, s
 `recorded_utc` says which run wrote it last. The per-fit versions are in
 `../results/_pooled_fit_metadata.csv`. The decoding seed, permutation count and time step
 are recorded in `../results/_decoding_provenance.csv`, which `../hpc/08_decoding.slurm`
-writes and from which the manuscript takes the decoding seed.
+writes and from which the manuscript takes the decoding seed. Records written by runs after
+October 2026 also hold the ridge, the cluster-forming level and the temporal-generalisation
+stride, which 09 reads from the environment, and the Method prints them from the record.
 
 ## The one opt-in script
 

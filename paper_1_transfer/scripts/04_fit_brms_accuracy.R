@@ -45,15 +45,16 @@
 # The logs say otherwise. The judgement trials are the ERP trials, and every log row carries
 # the trial's sentence trigger, the code the EEG records as the sentence marker. Language x
 # trigger is therefore the ERP's item_id (step 01), and the trigger codes of the modelled
-# trials are the same 144 per language as the ERP's. Counted on ARC over the 33,022 modelled
-# trials, each property has 288 such items, every one presented in every session of its
-# property and under both grammaticality levels, recurring across 23-31 participants
-# (median 27) for gender agreement, 17-27 (22) for differential object marking and 10-20
-# (16) for verb-object number agreement, with 13-62 trials per item. A trigger is a sentence
-# frame: its lexical filling varies with the counterbalancing list and the session (6, 2-4
-# and 2 distinct sentences per trigger), and no logged sentence is presented in both
-# grammaticality versions, so the sentence text, which recurs across 3-17 participants, is
-# nested within grammaticality and the frame is the unit that crosses it.
+# trials are the same 144 per language as the ERP's. Counted over the 41,181 modelled trials
+# (results/_accuracy_item_inventory.csv), each property has 288 such items, every one
+# presented under both grammaticality levels, recurring across 27-31 participants (median
+# 29) for gender agreement, 22-28 (24) for differential object marking and 17-20 (18) for
+# verb-object number agreement, with 26-71 trials per item. A trigger is a sentence frame:
+# its lexical filling varies with the counterbalancing list and the session (6, 2-4 and 2
+# distinct sentences per trigger, counted on ARC over the 33,022 trials of the earlier
+# reaction-time-screened sample), and no logged sentence is presented in both
+# grammaticality versions, so the sentence text, which recurred across 3-17 participants in
+# that sample, is nested within grammaticality and the frame is the unit that crosses it.
 #
 # Omitting that factor does not move its variance into a residual; a Bernoulli model has
 # none. The trials of one item are treated as independent, so the interval of any term
@@ -185,13 +186,14 @@ les_p1_acc_model_vars <- function() {
 # property is a character scalar, one of names(LES_P1_PROPERTIES). Reads the derived file
 # les_p1_accuracy_rds(property) and stops when it is missing, or when LES_P1_ACC_ITEM=1 and
 # the file carries no item_id. It reads LES_P1_ACC_DIVERSITY (data file, formula and the
-# _diversity tag), LES_P1_ACC_RT_SCREEN (data file and the _rtscreen tag),
+# _diversity tag), LES_P1_ACC_RT_SCREEN and LES_P1_ACC_RT_SLOW (data file and the _rtscreen
+# or _rtslow tag),
 # LES_P1_ACC_MAXRANEF and LES_P1_ACC_ITEM (formula and the _maxranef and
 # _byitem tags), LES_PRIOR_SET (priors and the _weakprior tag) and LES_PRIOR_PREDICTIVE (the
 # optional prior predictive check). The fit-time record written by les_p1_write_fit_meta()
 # (_config.R) also stores the values of LES_P1_EXCLUDE_REPROCESSED and LES_P1_ITEM_SLOPE,
 # and les_check_convergence() reads LES_TREEDEPTH_FROM_CONTROL. With <model_tag> =
-# accuracy_<property>[_diversity][_rtscreen][_maxranef][_byitem][_weakprior] it writes
+# accuracy_<property>[_diversity][_rtscreen|_rtslow][_maxranef][_byitem][_weakprior] it writes
 # results/<model_tag>.rds (the brms cache), results/<model_tag>_convergence.rds,
 # _summary.rds and _fitmeta.rds, figures/<model_tag>_ppc.png and, under
 # LES_PRIOR_PREDICTIVE=1, figures/<model_tag>_priorpc.png. A figure that fails is removed
@@ -200,16 +202,18 @@ les_p1_acc_model_vars <- function() {
 # =============================================================================
 fit_paper1_accuracy <- function(property) {
 
-  rds_path <- les_p1_accuracy_rds(property)      # accuracy_<property>[_diversity][_rtscreen].rds
+  rds_path <- les_p1_accuracy_rds(property)      # accuracy_<property>[_diversity][_rtscreen|_rtslow].rds
   if (!file.exists(rds_path)) {
     sw <- c(if (les_p1_acc_diversity()) "LES_P1_ACC_DIVERSITY=1",
-            if (les_p1_acc_rt_screen()) "LES_P1_ACC_RT_SCREEN=1")
+            if (les_p1_acc_rt_screen()) "LES_P1_ACC_RT_SCREEN=1",
+            if (les_p1_acc_rt_slow()) "LES_P1_ACC_RT_SLOW=1")
     stop("Missing accuracy data for ", property, " -- run 02_extract_accuracy.R first",
          if (length(sw)) paste0(" (with ", paste(sw, collapse = " and "), ")") else "", ".")
   }
 
   # The data tags (les_p1_acc_data_tag(): _diversity, a different covariate and formula, and
-  # _rtscreen, the trials inside the legacy reaction-time screen) are distinct model identities,
+  # _rtscreen or _rtslow, the trials inside the legacy reaction-time screen or below its upper
+  # bound) are distinct model identities,
   # so they are part of model_id and reach the convergence label and the fit-time record;
   # the prior tag is a cache tag on top of it, as elsewhere.
   # The structure tags (_maxranef, _byitem) change the formula only, and likewise belong to

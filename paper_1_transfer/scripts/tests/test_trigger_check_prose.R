@@ -29,7 +29,8 @@ has <- function(x, pattern) grepl(pattern, x, fixed = TRUE)
 code <- file.path(tempdir(), "paper_1_morphosyntax_purl_trigger.R")
 invisible(suppressMessages(knitr::purl(here::here("paper_1_transfer", "paper_1_morphosyntax.qmd"),
                                        output = code, documentation = 0, quiet = TRUE)))
-want <- c(".trig_primary", "trigger_check_sentence", "trigger_limit_sentence")
+want <- c(".trig_primary", "trigger_check_sentence", "trigger_limit_sentence",
+          "TRIG_PROTOCOL_SHARE", "trig_shift_bound", "trigger_wide_n")
 got <- character()
 for (e in parse(code, keep.source = FALSE)) {
   if (is.call(e) && identical(e[[1]], as.name("<-")) && is.name(e[[2]]) &&
@@ -55,12 +56,13 @@ d <- .trig_primary()
 n_pass <- sum(d$passes)
 ex <- d[d$ci90_low > 0 | d$ci90_high < 0, ]
 s <- trigger_check_sentence()
-ok(!has(s, "*[") && !has(s, "**[") && has(s, "of the twelve cells passed"),
+ok(!has(s, "*[") && !has(s, "**[") && has(s, "of the 12 cells passed"),
    "the appendix sentence gives the cells passed")
-ok(nrow(ex) != 1L || (has(s, "The interval excluded zero in") && has(s, "Across twelve cells, 1.2 such intervals")),
+ok(nrow(ex) != 1L || (has(s, "The interval excluded zero in") && has(s, "Across 12 cells, 1.2 such intervals")),
    "a cell whose interval excludes zero is named, with the number expected by chance")
 l <- trigger_limit_sentence()
-ok(n_pass == nrow(d) || (has(l, "passed in") && has(l, "(@tbl-trigger-check)") && has(l, "0.33")),
+ok(n_pass == nrow(d) || (has(l, "passed in") && has(l, "(@tbl-trigger-check)") &&
+     has(l, "the 0.33 µV the protocol's bound allows")),
    "a failed check is reported as a limitation")
 ok(nrow(ex) != 1L || ex$D_int > 0 || has(l, "understates any violation negativity"),
    "the limitation says which way the omission biases the one differing cell")
@@ -69,7 +71,7 @@ ok(nrow(ex) != 1L || ex$D_int > 0 || has(l, "understates any violation negativit
 t <- committed; t$passes <- TRUE
 t$ci90_low <- pmin(t$ci90_low, -0.01); t$ci90_high <- pmax(t$ci90_high, 0.01); trig_tbl <- t
 ok(trigger_limit_sentence() == "", "a check that passes everywhere adds no limitation")
-ok(has(trigger_check_sentence(), "All twelve cells passed.") &&
+ok(has(trigger_check_sentence(), "All 12 cells passed.") &&
      has(trigger_check_sentence(), "No interval excluded zero"),
    "the appendix says every cell passed and no interval excluded zero")
 

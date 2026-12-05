@@ -107,6 +107,21 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 | `n_duplicates_removed` | integer | Rows the presentation software logged twice under one trial number, removed before the count, as in the reported file. | paper_1_transfer/scripts/02_extract_accuracy.R |
 | `max_rt_kept_ms` | integer | The slowest response time among the trials kept, in milliseconds. | paper_1_transfer/scripts/02_extract_accuracy.R |
 
+## `_accuracy_rt_screen_rtslow.csv`
+
+1 data row(s), 8 column(s).
+
+| Column | Class | Description | Writer script |
+|---|---|---|---|
+| `n_valid_trials` | integer | Scored grammaticality-judgement trials before any response-time filter, as in _accuracy_rt_screen.csv. The file holds one row and records the slow-bound sensitivity analysis (LES_P1_ACC_RT_SLOW=1), which keeps every trial faster than the screen's upper bound. | paper_1_transfer/scripts/02_extract_accuracy.R |
+| `n_kept` | integer | Trials whose response time is positive and below rt_max_ms: the data of the slow-bound refits (accuracy_<property>_rtslow). | paper_1_transfer/scripts/02_extract_accuracy.R |
+| `n_rt_excluded` | integer | n_valid_trials minus n_kept: the trials without a finite, positive response time or at or beyond rt_max_ms. | paper_1_transfer/scripts/02_extract_accuracy.R |
+| `pct_rt_excluded` | numeric | 100 * n_rt_excluded / n_valid_trials. | paper_1_transfer/scripts/02_extract_accuracy.R |
+| `rt_min_ms` | integer | Lower response-time bound in milliseconds, 0: a trial must exceed it to be kept. | paper_1_transfer/scripts/02_extract_accuracy.R |
+| `rt_max_ms` | integer | Upper response-time bound in milliseconds, 4000, the upper bound of the 200-4000 ms screen. | paper_1_transfer/scripts/02_extract_accuracy.R |
+| `n_duplicates_removed` | integer | Rows removed before the response-time filter as repeats of an earlier row, as in _accuracy_rt_screen.csv (ISSUES.md G06-02). | paper_1_transfer/scripts/02_extract_accuracy.R |
+| `max_rt_kept_ms` | integer | The slowest response time among the trials kept, in milliseconds. | paper_1_transfer/scripts/02_extract_accuracy.R |
+
 ## `_accuracy_sdt_by_language.csv`
 
 36 data row(s), 10 column(s).
@@ -126,7 +141,7 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 
 ## `_accuracy_sdt_contrasts.csv`
 
-714 data row(s), 11 column(s).
+816 data row(s), 11 column(s).
 
 | Column | Class | Description | Writer script |
 |---|---|---|---|
@@ -187,7 +202,7 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 
 | Column | Class | Description | Writer script |
 |---|---|---|---|
-| `component` | character | Decoding setting the record holds: 'seed:LES_DECODE_SEED', 'LES_DECODE_NPERM' (permutations in the null) or 'LES_DECODE_TIME_STEP_MS' (decoding grid in ms). The file without a tag records the primary decoding and the '_exclreproc' file the robustness run that leaves out the reprocessed and recovered records. Every per-property job writes its arm's file, so the last job to finish leaves it; the settings are the same across properties. | paper_1_transfer/hpc/08_decoding.slurm |
+| `component` | character | Decoding setting the record holds: 'seed:LES_DECODE_SEED', 'LES_DECODE_NPERM' (permutations in the null) or 'LES_DECODE_TIME_STEP_MS' (decoding grid in ms), and, in records written by runs after October 2026, 'LES_DECODE_RIDGE' (the discriminant's ridge, as a share of the mean diagonal of its covariance), 'LES_DECODE_CLUSTER_ALPHA' (the cluster-forming level, also the cluster decision criterion and the FDR level) and 'LES_DECODE_TGM_STRIDE' (temporal-generalisation stride, in samples), each as 09_run_decoding.R received it, which is empty when the variable was set but empty. The file without a tag records the primary decoding and the '_exclreproc' file the robustness run that leaves out the reprocessed and recovered records. Every per-property job writes its arm's file, so the last job to finish leaves it; the settings are the same across properties. | paper_1_transfer/hpc/08_decoding.slurm |
 | `version` | integer | Value of the setting in the job that wrote the file. | paper_1_transfer/hpc/08_decoding.slurm |
 | `recorded_utc` | character | UTC time of the write; the same on every row. | paper_1_transfer/hpc/08_decoding.slurm |
 
@@ -197,7 +212,7 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 
 | Column | Class | Description | Writer script |
 |---|---|---|---|
-| `component` | character | Decoding setting the record holds: 'seed:LES_DECODE_SEED', 'LES_DECODE_NPERM' (permutations in the null) or 'LES_DECODE_TIME_STEP_MS' (decoding grid in ms). The file without a tag records the primary decoding and the '_exclreproc' file the robustness run that leaves out the reprocessed and recovered records. Every per-property job writes its arm's file, so the last job to finish leaves it; the settings are the same across properties. | paper_1_transfer/hpc/08_decoding.slurm |
+| `component` | character | Decoding setting the record holds: 'seed:LES_DECODE_SEED', 'LES_DECODE_NPERM' (permutations in the null) or 'LES_DECODE_TIME_STEP_MS' (decoding grid in ms), and, in records written by runs after October 2026, 'LES_DECODE_RIDGE' (the discriminant's ridge, as a share of the mean diagonal of its covariance), 'LES_DECODE_CLUSTER_ALPHA' (the cluster-forming level, also the cluster decision criterion and the FDR level) and 'LES_DECODE_TGM_STRIDE' (temporal-generalisation stride, in samples), each as 09_run_decoding.R received it, which is empty when the variable was set but empty. The file without a tag records the primary decoding and the '_exclreproc' file the robustness run that leaves out the reprocessed and recovered records. Every per-property job writes its arm's file, so the last job to finish leaves it; the settings are the same across properties. | paper_1_transfer/hpc/08_decoding.slurm |
 | `version` | integer | Value of the setting in the job that wrote the file. | paper_1_transfer/hpc/08_decoding.slurm |
 | `recorded_utc` | character | UTC time of the write; the same on every row. | paper_1_transfer/hpc/08_decoding.slurm |
 
@@ -615,7 +630,7 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 
 ## `_first_session_language_advantage.csv`
 
-21 data row(s), 6 column(s).
+24 data row(s), 6 column(s).
 
 | Column | Class | Description | Writer script |
 |---|---|---|---|
@@ -763,6 +778,32 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 | `n_obs` | integer | Number of raw electrode-by-trial observations averaged within the contributing participants. | paper_1_transfer/scripts/07_extract_grand_average_waveforms.R |
 | `se_amp` | numeric | Standard error of mean_amp over participants; NA when n_participants is one. | paper_1_transfer/scripts/07_extract_grand_average_waveforms.R |
 
+## `_ica_channels.csv`
+
+210 data row(s), 8 column(s).
+
+| Column | Class | Description | Writer script |
+|---|---|---|---|
+| `participant_lab_ID` | integer | Pseudonymous participant lab ID, as the trial-by-trial export file names give it. One row per participant-session with trial-by-trial exports in Sessions 2, 3, 4 and 6, the invalid ones included. | paper_1_transfer/scripts/eeg_reconstruction/checks/ica_channels.py |
+| `session` | integer | Session number (2, 3, 4 or 6). | paper_1_transfer/scripts/eeg_reconstruction/checks/ica_channels.py |
+| `n_exports` | integer | Trial-by-trial export headers read for the participant-session ('- Copy' files excluded). | paper_1_transfer/scripts/eeg_reconstruction/checks/ica_channels.py |
+| `n_ica_channels` | integer | Number of channels the Ocular Correction ICA node of the Analyzer history decomposed (its NamesChosenChannels list). Empty when the note says why no count could be read. | paper_1_transfer/scripts/eeg_reconstruction/checks/ica_channels.py |
+| `ica_channels` | character | Those channels' labels, space-separated, in the node's order. | paper_1_transfer/scripts/eeg_reconstruction/checks/ica_channels.py |
+| `n_interpolation_nodes` | integer | History nodes above the ICA node, so before the decomposition, whose name or description title says that they interpolate channels. Empty with n_ica_channels. | paper_1_transfer/scripts/eeg_reconstruction/checks/ica_channels.py |
+| `interpolated_channels` | character | Labels of the channels those nodes interpolated, space-separated. Empty when none was interpolated, or when none could be read (the note then says so). | paper_1_transfer/scripts/eeg_reconstruction/checks/ica_channels.py |
+| `note` | character | Empty, or in fixed words why a value is missing: the exports lead to no single ICA node, to ICA nodes that decompose different channels or to different interpolations, an interpolation node could not be read, an export names no history path or one no history holds, or reading failed. | paper_1_transfer/scripts/eeg_reconstruction/checks/ica_channels.py |
+
+## `_instruction_screens.csv`
+
+9 data row(s), 4 column(s).
+
+| Column | Class | Description | Writer script |
+|---|---|---|---|
+| `language` | character | Miniature language of the participants the row counts, or the text NA for lab IDs absent from the participant key. One row per language, laboratory session and variant; nothing participant-level is written (ISSUES.md R1-17). | paper_1_transfer/audit/instruction_screens.R |
+| `session` | integer | Laboratory session whose logs were read: 2, 3, 4 or 6. | paper_1_transfer/audit/instruction_screens.R |
+| `variant` | character | Set of instruction screens whose timestamps the participant's logs of that session carry: en (only time_<phase>_instructions_en), other (only time_<phase>_instructions), both, or none. A participant's split logs of one session are pooled. | paper_1_transfer/audit/instruction_screens.R |
+| `n_participants` | integer | Participants with that language, session and variant. | paper_1_transfer/audit/instruction_screens.R |
+
 ## `_literature_trend.csv`
 
 63 data row(s), 4 column(s).
@@ -773,6 +814,17 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 | `year` | integer | Publication year, 2005 to 2025. | paper_1_transfer/scripts/10_extract_literature_trend.R |
 | `n` | integer | Number of Scopus documents matching the query. | paper_1_transfer/scripts/10_extract_literature_trend.R |
 | `query` | character | The exact Scopus Search API query string, every term scoped to TITLE-ABS-KEY. | paper_1_transfer/scripts/10_extract_literature_trend.R |
+
+## `_long_critical_words.csv`
+
+9 data row(s), 4 column(s).
+
+| Column | Class | Description | Writer script |
+|---|---|---|---|
+| `property` | character | Grammatical property of the sentences counted: differential_object_marking, gender_agreement or verb_object_number_agreement. One row per property and grammaticality; the file counts stimulus sentences only (ISSUES.md R1-13). | paper_1_transfer/audit/long_critical_words.py |
+| `grammaticality` | character | Condition of the sentences as the experiment lists code it: grammatical, the property's analysed violation (DOM violation, gender violation or VOA violation), or a violation the analyses leave out (article location violation, number violation). | paper_1_transfer/audit/long_critical_words.py |
+| `n_sentences` | integer | Sentences of that property and condition in the experiment lists of the Norway site for Sessions 2, 3, 4 and 6. | paper_1_transfer/audit/long_critical_words.py |
+| `n_long_critical` | integer | Of those sentences, the number whose critical word has ten or more characters, every character of the token counted, after which the next word began later than about 750 ms after the critical word's onset. | paper_1_transfer/audit/long_critical_words.py |
 
 ## `_misfiltered_share.csv`
 
@@ -835,7 +887,7 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 
 ## `_pooled_convergence.csv`
 
-135 data row(s), 10 column(s).
+138 data row(s), 10 column(s).
 
 | Column | Class | Description | Writer script |
 |---|---|---|---|
@@ -852,7 +904,7 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 
 ## `_pooled_fit_metadata.csv`
 
-135 data row(s), 29 column(s).
+138 data row(s), 29 column(s).
 
 | Column | Class | Description | Writer script |
 |---|---|---|---|
@@ -874,21 +926,21 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 | `cmdstanr_version` | character | cmdstanr version the fit was made with: read from the fit object for records written from 3 October 2026, and the version loaded by the fitting process for earlier records. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
 | `cmdstan_version` | character | CmdStan version the fit was made with: read from the fit object for records written from 3 October 2026, and the version loaded by the fitting process for earlier records. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
 | `fitted_utc` | character | UTC timestamp at which the fit record was written. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
-| `chains` | integer | Number of chains, read from the fitted object; NA in records written before 3 October 2026. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
-| `iter_warmup` | integer | Warm-up iterations per chain, read from the fitted object. NA in records written before the field existed, which ran the default of 2000. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
-| `iter_sampling` | integer | Post-warm-up iterations per chain, read from the fitted object. NA in records written before the field existed, which ran the default of 8000; a larger value marks a fit run longer to clear the R-hat gate (LES_ITER_SAMPLING). | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
-| `seed` | integer | Seed the fit was sampled with, read from the fitted object; NA in records written before 3 October 2026. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
-| `adapt_delta` | numeric | NUTS target acceptance rate (adapt_delta) the fit was sampled with, read from the fitted object; NA in records written before 3 October 2026. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
-| `max_treedepth` | integer | Maximum NUTS tree depth the fit was sampled with, read from the fitted object; NA in records written before 3 October 2026. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
-| `sampling_started_utc` | character | UTC time at which sampling started, from the fitted object's start_datetime; NA in records written before 3 October 2026 or when the object does not record it. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
-| `formula` | character | The brms model formula as fitted, deparsed to one line; NA in records written before 3 October 2026. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
+| `chains` | integer | Number of chains, read from the fitted object; NA in records written before 3 October 2026, except the ERP records that paper_1_transfer/scripts/05b_backfill_fit_settings.R has filled in from the cached fit. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
+| `iter_warmup` | integer | Warm-up iterations per chain, read from the fitted object. NA in records written before the field existed, which ran the default of 2000, except the ERP records that paper_1_transfer/scripts/05b_backfill_fit_settings.R has filled in from the cached fit. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
+| `iter_sampling` | integer | Post-warm-up iterations per chain, read from the fitted object. NA in records written before the field existed, which ran the default of 8000, except the ERP records that paper_1_transfer/scripts/05b_backfill_fit_settings.R has filled in from the cached fit; a larger value marks a fit run longer to clear the R-hat gate (LES_ITER_SAMPLING). | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
+| `seed` | integer | Seed the fit was sampled with, read from the fitted object; NA in records written before 3 October 2026, except the ERP records that paper_1_transfer/scripts/05b_backfill_fit_settings.R has filled in from the cached fit. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
+| `adapt_delta` | numeric | NUTS target acceptance rate (adapt_delta) the fit was sampled with, read from the fitted object; NA in records written before 3 October 2026, except the ERP records that paper_1_transfer/scripts/05b_backfill_fit_settings.R has filled in from the cached fit. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
+| `max_treedepth` | integer | Maximum NUTS tree depth the fit was sampled with, read from the fitted object; NA in records written before 3 October 2026, except the ERP records that paper_1_transfer/scripts/05b_backfill_fit_settings.R has filled in from the cached fit. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
+| `sampling_started_utc` | character | UTC time at which sampling started, from the fitted object's start_datetime; NA when the object does not record it, and in records written before 3 October 2026, except the ERP records that paper_1_transfer/scripts/05b_backfill_fit_settings.R has filled in from the cached fit. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
+| `formula` | character | The brms model formula as fitted, deparsed to one line; NA in records written before 3 October 2026, except the ERP records that paper_1_transfer/scripts/05b_backfill_fit_settings.R has filled in from the cached fit. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
 | `prior_variant` | character | 'weak' or 'informative', recomputed from the artefact file name when the records are pooled. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
 | `retention_free` | logical | TRUE for a '_retfree' fit, recomputed from the artefact file name. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
 | `model_tag` | character | Full artefact name without the '_fitmeta.rds' suffix, so every prior, structure and data-variant tag is visible. | paper_1_transfer/scripts/05_posterior_summaries_and_contrasts.R |
 
 ## `_pooled_posterior_summaries.csv`
 
-1407 data row(s), 6 column(s).
+1431 data row(s), 6 column(s).
 
 | Column | Class | Description | Writer script |
 |---|---|---|---|
@@ -967,7 +1019,7 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 
 ## `_retention_contrasts.csv`
 
-540 data row(s), 6 column(s).
+552 data row(s), 6 column(s).
 
 | Column | Class | Description | Writer script |
 |---|---|---|---|
@@ -980,7 +1032,7 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 
 ## `_rsvp_timing.csv`
 
-1 data row(s), 22 column(s).
+1 data row(s), 40 column(s).
 
 | Column | Class | Description | Writer script |
 |---|---|---|---|
@@ -1006,6 +1058,24 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 | `source_dir` | character | The read-only input directory, relative to the project root, that the census was computed from. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
 | `window_rule` | character | The rule by which a subsequent onset was counted, written out so that the census can be reproduced without reading the script. Its 900 ms comes from LES_P1_RSVP_WINDOW_MS. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
 | `generated_utc` | character | When the census was written, in UTC. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `noncritical_duration_min_ms` | integer | Shortest nominal display duration (word<i>_duration, ms) of a non-critical word, over every displayed word other than the critical one in the counted critical-word trials and in Session 2's filler sentences. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `noncritical_duration_max_ms` | integer | Longest such duration. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `critical_duration_min_ms` | integer | Shortest nominal display duration (ms) of a critical word, over the counted critical-word trials. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `critical_duration_max_ms` | integer | Longest such duration. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `noncritical_duration_rule_share` | integer | Share of the non-critical words (n_noncritical_words) whose nominal duration equals the display-duration rule, max(base, base + increment x (characters - free characters)) ms with the constants of the duration_rule_* columns. Characters are every Unicode character of the token as logged, attached punctuation included, as in the stimulus lists the presentation scripts read their durations from. A missing duration counts as not following the rule. 1 when every word follows it. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `critical_duration_rule_share` | integer | The same share for the critical words (one per counted trial, so n_trials of them), against the rule less duration_rule_critical_offset_ms. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `noncritical_soa_median_ms` | integer | Median onset-to-onset step (ms) between consecutive displayed words of the same sentences, leaving out the steps into and out of the critical word. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `words_after_critical_min` | integer | Fewest displayed words after the critical word in a counted critical-word trial. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `words_after_critical_max` | integer | Most such words. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `n_noncritical_words` | integer | Non-critical words over which the duration range and the rule share are taken. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `n_noncritical_steps` | integer | Onset-to-onset steps over which noncritical_soa_median_ms is taken. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `n_filler_sentences` | integer | Filler sentences (Experiment rows with no target word, which only Session 2 presents) whose words enter the non-critical values: those with at least two displayed words whose onsets all parse. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `n_filler_rows_excluded` | integer | Filler rows left out of the non-critical values, because they had fewer than two displayed words or a displayed word without a parsable onset. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `n_rows_other_target_location` | integer | Experiment rows whose target word is neither word3 nor word4. The census leaves them out, and a count above zero contradicts the Procedure's 'third or fourth position'. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `duration_rule_base_ms` | integer | Constant of the display-duration rule the shares test: the shortest duration, which is also that of a word of up to duration_rule_free_characters characters (ms). | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `duration_rule_ms_per_character` | integer | Constant of that rule: the increment per character beyond duration_rule_free_characters (ms). | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `duration_rule_free_characters` | integer | Constant of that rule: the number of characters a word may have before its duration grows. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
+| `duration_rule_critical_offset_ms` | integer | Constant of that rule: how much shorter (ms) the critical word's nominal duration is than that of a non-critical word of the same length. | paper_1_transfer/scripts/01b_extract_rsvp_timing.R |
 
 ## `_sample_flow.csv`
 
@@ -1020,6 +1090,22 @@ This file is machine-written by `_shared/R/write_codebook.R` and is not edited b
 | `n_mini_english` | integer | Participants at that stage assigned Mini-English; NA where the stage is not split by language. | paper_1_transfer/scripts/00_extract_participants.R |
 | `n_mini_norwegian` | integer | Participants at that stage assigned Mini-Norwegian; NA where the stage is not split by language. | paper_1_transfer/scripts/00_extract_participants.R |
 | `source` | character | The file or rule the count derives from. | paper_1_transfer/scripts/00_extract_participants.R |
+
+## `_session_intervals.csv`
+
+4 data row(s), 9 column(s).
+
+| Column | Class | Description | Writer script |
+|---|---|---|---|
+| `from_session` | integer | Earlier session of the pair. One row per pair, in the order 2 to 3, 3 to 4, 4 to 6 (the training steps and the retention interval, which both papers type as one week and about four and a half months) and 1 to 5 (the two home sessions of the cognitive battery, which Paper 2 reports). Paper 2's repository reads a verbatim copy. | paper_1_transfer/scripts/00_extract_participants.R |
+| `to_session` | integer | Later session of the pair. | paper_1_transfer/scripts/00_extract_participants.R |
+| `n_participants` | integer | Enrolled participants with both sessions' cells filled in the participant key, which is the flow's rule for attendance; 0 when nobody attended both. | paper_1_transfer/scripts/00_extract_participants.R |
+| `n_reversed` | integer | Of the n_participants, those whose later session is dated before the earlier one. They are left out of median_days to max_days, and the script's log names their lab IDs. | paper_1_transfer/scripts/00_extract_participants.R |
+| `median_days` | integer | Median interval between the two sessions, in calendar days between their dates (the time of day is dropped), over the participants who attended them in order; NA when none did. | paper_1_transfer/scripts/00_extract_participants.R |
+| `q1_days` | numeric | First quartile of the interval in days (R quantile type 7). | paper_1_transfer/scripts/00_extract_participants.R |
+| `q3_days` | numeric | Third quartile of the interval in days (R quantile type 7). | paper_1_transfer/scripts/00_extract_participants.R |
+| `min_days` | integer | Shortest interval in days. | paper_1_transfer/scripts/00_extract_participants.R |
+| `max_days` | integer | Longest interval in days. | paper_1_transfer/scripts/00_extract_participants.R |
 
 ## `_task_durations_home.csv`
 

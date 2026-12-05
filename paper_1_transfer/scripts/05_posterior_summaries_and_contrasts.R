@@ -118,9 +118,9 @@ suppressPackageStartupMessages({
 
 #' Accuracy fit tags, in table order
 #'
-#' Step 04 composes the accuracy tags as accuracy_<property>[_diversity][_rtscreen]
-#' [_maxranef][_byitem][_weakprior] (model_tag in 04_fit_brms_accuracy.R). Only _diversity
-#' and _rtscreen change the data, so each fit is paired with
+#' Step 04 composes the accuracy tags as accuracy_<property>[_diversity][_rtscreen|_rtslow]
+#' [_maxranef][_byitem][_weakprior] (model_tag in 04_fit_brms_accuracy.R). Only _diversity,
+#' _rtscreen and _rtslow change the data, so each fit is paired with
 #' accuracy_<property><dtag>.rds. The tags in `first` come first, in the order each table
 #' had before the remaining combinations were added, so the rows of existing fits keep
 #' their order.
@@ -129,10 +129,10 @@ suppressPackageStartupMessages({
 #'   derived-data tag).
 .les_acc_variants <- function(first) {
   g <- expand.grid(p = c("", "_weakprior"), i = c("", "_byitem"), m = c("", "_maxranef"),
-                   d = c("", "_diversity", "_rtscreen"), stringsAsFactors = FALSE)
+                   d = c("", "_diversity", "_rtscreen", "_rtslow"), stringsAsFactors = FALSE)
   tags <- paste0(g$d, g$m, g$i, g$p)
   tags <- c(first, setdiff(tags, first))
-  data.frame(tag = tags, dtag = sub("^((_diversity)?(_rtscreen)?).*$", "\\1", tags),
+  data.frame(tag = tags, dtag = sub("^((_diversity)?(_rtscreen|_rtslow)?).*$", "\\1", tags),
              stringsAsFactors = FALSE)
 }
 
@@ -484,17 +484,16 @@ collect_retention <- function() {
 # --- (6) Language modulation at a property's FIRST session ---------------------
 #' Grammaticality x language contrast at each accuracy model's first session
 #'
-#' With session z-scored, the grammaticality x language coefficient is the source-language
-#' advantage at the AVERAGE session and the three-way term is its growth. Whether the
-#' advantage was already present when the property was first probed is the quantity that
-#' separates transfer present from first exposure (as wholesale projection predicts) from an
-#' advantage that only accrues with exposure -- and it is a linear combination of draws, not
-#' a new model:
-#'     advantage(first session) = b_gl + z_first * b_gsl ,
-#' z_first being the z-score of the property's earliest measured session. The coefficients
-#' are found by their components (.les_draw_term()), so a formula that orders them
-#' differently cannot drop a row silently. Computed for every accuracy fit (the behavioural
-#' advantage is where the adjudication rests).
+#' With session z-scored, the grammaticality x language coefficient is the between-language
+#' difference in response bias at the AVERAGE session, and the three-way term is its change
+#' across sessions. Its value at the property's first measured session is a linear
+#' combination of draws, not a new model:
+#'     difference(first session) = b_gl + z_first * b_gsl ,
+#' z_first being the z-score of the property's earliest measured session. It indexes
+#' response bias, not discrimination (see 04_fit_brms_accuracy.R), so on its own it does
+#' not separate transfer accounts. The coefficients are found by their components
+#' (.les_draw_term()), so a formula that orders them differently cannot drop a row
+#' silently. Computed for every accuracy fit.
 #' @return A data frame with columns model, contrast ("gram_x_language_at_first_session"),
 #'   median, ci_low, ci_high and pd, or NULL, invisibly. Writes
 #'   results/_first_session_language_advantage.csv when there is at least one row.

@@ -1,7 +1,11 @@
 # `paper_1_transfer/results` — what the manuscript reads
 
-Every number in Paper 1 comes from a file in this folder. Nothing here is written by hand,
-nothing is edited by hand, and no statistic is transcribed into the `.qmd`. The manuscript
+Every number in the Results of Paper 1 comes from a file in this folder. Nothing here is
+written by hand, nothing is edited by hand, and no Results statistic is transcribed into the
+`.qmd`. A few values in the Method and the appendices that describe checks on the raw
+recordings are typed. Some are held in no committed file. A render-time guard,
+`p1_typed_guard()`, checks others against the files that hold them and prints a marker in the
+manuscript on any mismatch. The manuscript
 reads these files through inline R, so re-rendering is what updates the reported values.
 If a number in the paper looks wrong, the file is where to look, and the script that wrote
 the file is where to fix it.
@@ -21,8 +25,10 @@ The pipeline table in [`../README.md`](../README.md#pipeline-scripts-run-in-orde
 each stage to the files it produces, and is the authority. In outline, steps 0 to 0d write
 the participant-flow, retention and gate tables (`_sample_flow.csv`, `_participants.csv`,
 `_participants_other_languages.csv`, `_participant_matrix.csv`, `_flow_inconsistencies.csv`,
-`_erp_trial_retention.csv`, `_misfiltered_share.csv`, `_training_gate_flow.csv`), step 1b
-writes the RSVP timing census as one row (`_rsvp_timing.csv`), step 2 writes the accuracy
+`_erp_trial_retention.csv`, `_misfiltered_share.csv`, `_training_gate_flow.csv` and the
+realised session intervals in `_session_intervals.csv`, which Paper 2's manuscript also
+reads), step 1b writes the RSVP timing census and design values as one row
+(`_rsvp_timing.csv`), step 2 writes the accuracy
 screens (`_accuracy_rt_screen.csv`, `_accuracy_sentence_inventory.csv`,
 `_accuracy_item_inventory.csv`, `_accuracy_input_gaps.csv`), and step 5 writes the pooled
 convergence, posterior-summary and fit-metadata tables, the retention contrasts, the
@@ -30,7 +36,9 @@ first-session language advantage, the prior sensitivity and the accuracy models'
 sensitivity and criterion contrasts (`_pooled_convergence.csv`,
 `_pooled_posterior_summaries.csv`, `_pooled_fit_metadata.csv`, `_retention_contrasts.csv`,
 `_first_session_language_advantage.csv`, `_prior_sensitivity.csv`,
-`_accuracy_sdt_contrasts.csv`) from the fitted `.rds`. Step 3b writes the prior predictive
+`_accuracy_sdt_contrasts.csv`) from the fitted `.rds`. Step 5b, submitted by hand,
+fills the sampler settings that the ERP rows of `_pooled_fit_metadata.csv` lack, reading
+them from the cached fits. Step 3b writes the prior predictive
 check the manuscript's figure is drawn from (`_prior_predictive_check.csv` and its one-row
 record `_prior_predictive_check_meta.csv`), from a prior-only model and no fitted one.
 Step 2 also writes `_accuracy_by_language.csv`, a participant-balanced descriptive table
@@ -44,11 +52,16 @@ light descriptive tables of steps 0, 0b, 0c and 2 are regenerated on the cluster
 `../hpc/00_descriptives.slurm`, which runs those four scripts with every variant switch
 unset.
 
-Three files come from checks outside the pipeline, and the manuscript's appendix reads
-them. The trial-loss audit (`../audit/`) writes `_audit_trial_loss.csv` and
+Six files come from checks outside the pipeline. The appendix reads four of them. The trial-loss audit (`../audit/`) writes `_audit_trial_loss.csv` and
 `_audit_export_identity.csv`. The trigger-rule check of Amendment 5
 (`../hpc/00h_submit_trigger_check.sh`) writes `_trigger_check_cells.csv`. It ran on 22
-October 2026.
+October 2026. The census of the channels each recording's ocular-correction ICA
+decomposed (`../hpc/00i_ica_channels.slurm`) writes `_ica_channels.csv`, one row per
+participant-session, from the Analyzer histories. The appendix prints its channel counts
+from it. The language-of-instruction audit (`../audit/instruction_screens.R`) writes
+`_instruction_screens.csv`, which the Design section's guard reads, and
+`../audit/long_critical_words.py` writes `_long_critical_words.csv`, the count of long
+critical words by condition against which the Procedure is checked.
 
 Eight files are written into both papers' `results/`. Six are the cohort tables, written
 into both so that the two papers cannot report different cohort numbers: step 0 writes

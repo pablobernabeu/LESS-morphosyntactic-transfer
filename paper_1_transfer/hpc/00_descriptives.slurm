@@ -12,7 +12,10 @@
 #                                 _accuracy_item_inventory.csv and the other tables
 #                                 its header lists
 #   00_extract_participants.R     _sample_flow.csv, _participants.csv and
-#                                 _participants_other_languages.csv, to both papers
+#                                 _participants_other_languages.csv, to both papers, and
+#                                 _session_intervals.csv, to Paper 1 (a job that needs
+#                                 only the intervals runs the script with
+#                                 --intervals-only; see hpc/README.md)
 #   00b_audit_participant_flow.R  _participant_matrix.csv and _flow_inconsistencies.csv,
 #                                 to both papers (an audit no manuscript reads)
 # Script 00 runs after 02 because it counts participants in the accuracy files script 02
@@ -44,7 +47,8 @@ set -o nounset
 mkdir -p paper_1_transfer/hpc/logs
 
 # The variant switches must be unset: this job regenerates the reported artefacts.
-unset LES_P1_ACC_DIVERSITY LES_P1_ACC_RT_SCREEN LES_P1_ACC_NO_RT_SCREEN LES_P1_EXCLUDE_REPROCESSED
+unset LES_P1_ACC_DIVERSITY LES_P1_ACC_RT_SCREEN LES_P1_ACC_RT_SLOW LES_P1_ACC_NO_RT_SCREEN \
+      LES_P1_EXCLUDE_REPROCESSED
 
 Rscript "paper_1_transfer/scripts/00c_extract_erp_retention.R" \
     > "paper_1_transfer/hpc/logs/00c_extract_erp_retention.Rout" 2>&1

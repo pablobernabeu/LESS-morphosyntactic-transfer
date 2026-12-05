@@ -415,6 +415,19 @@ ck("the screen switch tags the derived file",
 Sys.setenv(LES_P1_ACC_DIVERSITY = "1")
 ck("the data tags compose as _diversity_rtscreen", les_p1_acc_data_tag(), "_diversity_rtscreen")
 Sys.unsetenv(c("LES_P1_ACC_DIVERSITY", "LES_P1_ACC_RT_SCREEN"))
+# The slow bound alone (27 October 2026) has its own tag, and cannot be combined with the
+# legacy screen.
+Sys.setenv(LES_P1_ACC_RT_SLOW = "1")
+ck("the slow-bound switch tags the derived file",
+   basename(les_p1_accuracy_rds("gender_agreement")), "accuracy_gender_agreement_rtslow.rds")
+Sys.setenv(LES_P1_ACC_DIVERSITY = "1")
+ck("the data tags compose as _diversity_rtslow", les_p1_acc_data_tag(), "_diversity_rtslow")
+Sys.setenv(LES_P1_ACC_RT_SCREEN = "1")
+ck("the two screens together stop the run",
+   inherits(tryCatch(les_p1_acc_data_tag(), error = function(e) e), "error"), TRUE)
+Sys.unsetenv(c("LES_P1_ACC_DIVERSITY", "LES_P1_ACC_RT_SCREEN", "LES_P1_ACC_RT_SLOW"))
+ck("the reported accuracy file keeps its name once the switches are unset",
+   basename(les_p1_accuracy_rds("gender_agreement")), "accuracy_gender_agreement.rds")
 # The retired switch stops the run, so a job script that still sets it cannot fit the
 # primary models under a sensitivity tag or the reverse.
 Sys.setenv(LES_P1_ACC_NO_RT_SCREEN = "1")
@@ -425,7 +438,7 @@ Sys.unsetenv("LES_P1_ACC_NO_RT_SCREEN")
                  grep("TAG=\"\\$\\{TAG\\}_", readLines(here::here("paper_1_transfer", "hpc",
                       "04_fit_accuracy.slurm"), warn = FALSE), value = TRUE))
 ck("hpc/04_fit_accuracy.slurm composes the log tags in model_tag's order",
-   .acc_tags, c("_diversity", "_rtscreen", "_maxranef", "_byitem", "_weakprior"))
+   .acc_tags, c("_diversity", "_rtscreen", "_rtslow", "_maxranef", "_byitem", "_weakprior"))
 
 cat(sprintf("\n%d passed, %d failed\n", .pass, .fail))
 if (.fail > 0) quit(status = 1)

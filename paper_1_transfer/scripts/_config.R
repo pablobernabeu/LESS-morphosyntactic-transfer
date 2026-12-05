@@ -91,7 +91,8 @@ LES_P1_EPOCH_MS <- c(-100, 1098)
 #   * the 200 ms bound has no basis here, because the judgement is prompted only after the
 #     sentence has ended.
 # The primary extraction therefore keeps every judgement, and the screen is the sensitivity
-# analysis (LES_P1_ACC_RT_SCREEN below).
+# analysis (LES_P1_ACC_RT_SCREEN below). A second sensitivity analysis applies the upper
+# bound alone (LES_P1_ACC_RT_SLOW below, added on 27 October 2026).
 LES_P1_ACC_RT_MS <- c(200, 4000)
 
 # --- RSVP timing census (ms; 01b_extract_rsvp_timing.R) ----------------------
@@ -550,12 +551,42 @@ les_p1_acc_rt_screen <- function() {
 #' @return "_rtscreen" under the switch, otherwise "".
 les_p1_acc_rt_screen_tag <- function() if (les_p1_acc_rt_screen()) "_rtscreen" else ""
 
+# --- Cache tag for the accuracy models with the slow bound alone -------------------
+#
+# LES_P1_ACC_RT_SLOW=1 drops only the judgements of LES_P1_ACC_RT_MS[2] (4000) ms or more,
+# and keeps the fast ones the legacy screen also drops. The legacy screen applies its two
+# bounds together, so its fits cannot show what the slow bound does on its own. This
+# variant was added on 27 October 2026, after the senior author judged the slow bound
+# defensible by itself. Its role was fixed before any of its fits had run: it is graded
+# like the legacy screen, so a claim that its fits do not support is graded as suggestive.
+# It changes the DATA, so its tag is threaded exactly like _rtscreen's: through
+# les_p1_accuracy_rds(), every side file 02 writes and model_id in 04. Paper 2's trajectory
+# extraction and Part A fits honour it as well (_rtslow there too). The two screens are
+# alternatives, and setting both stops.
+#
+# Both helpers read LES_P1_ACC_RT_SLOW and LES_P1_ACC_RT_SCREEN at call time and take no
+# arguments.
+#' @return TRUE when LES_P1_ACC_RT_SLOW is exactly "1". Stops when LES_P1_ACC_RT_SCREEN=1 is
+#'   set too.
+les_p1_acc_rt_slow <- function() {
+  on <- identical(Sys.getenv("LES_P1_ACC_RT_SLOW"), "1")
+  if (on && les_p1_acc_rt_screen()) {
+    stop("LES_P1_ACC_RT_SLOW=1 and LES_P1_ACC_RT_SCREEN=1 are both set, but they are ",
+         "alternative screens. Unset one.", call. = FALSE)
+  }
+  on
+}
+#' @return "_rtslow" under the switch, otherwise "".
+les_p1_acc_rt_slow_tag <- function() if (les_p1_acc_rt_slow()) "_rtslow" else ""
+
 #' The data tags of the accuracy pipeline, in the order they compose
 #'
 #' The tags that change the data 02 writes, and so the names of its derived and side files
-#' and the first tags of a model id in 04: _diversity, then _rtscreen.
-#' @return "" with neither switch set.
-les_p1_acc_data_tag <- function() paste0(les_p1_acc_diversity_tag(), les_p1_acc_rt_screen_tag())
+#' and the first tags of a model id in 04: _diversity, then _rtscreen or _rtslow.
+#' @return "" with none of the switches set.
+les_p1_acc_data_tag <- function() {
+  paste0(les_p1_acc_diversity_tag(), les_p1_acc_rt_screen_tag(), les_p1_acc_rt_slow_tag())
+}
 
 # --- Cache tag for the maximal by-participant structure of the accuracy models ---
 #
@@ -582,8 +613,9 @@ les_p1_acc_maxranef_tag <- function() if (les_p1_acc_maxranef()) "_maxranef" els
 #' diversity and screened variants read and write their own files, so an opt-in
 #' extraction can never overwrite the data behind the reported fits.
 #' @param property A property key, one of names(LES_P1_PROPERTIES).
-#' @return paper1_derived("accuracy_<property>[_diversity][_rtscreen].rds"), the tags read
-#'   from LES_P1_ACC_DIVERSITY and LES_P1_ACC_RT_SCREEN at call time. paper1_derived()
+#' @return paper1_derived("accuracy_<property>[_diversity][_rtscreen|_rtslow].rds"), the
+#'   tags read from LES_P1_ACC_DIVERSITY, LES_P1_ACC_RT_SCREEN and LES_P1_ACC_RT_SLOW at
+#'   call time. paper1_derived()
 #'   creates the folder if needed.
 les_p1_accuracy_rds <- function(property) {
   paper1_derived(paste0("accuracy_", property, les_p1_acc_data_tag(), ".rds"))
