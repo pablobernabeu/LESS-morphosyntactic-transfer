@@ -264,9 +264,12 @@ les_flow_inconsistencies <- function(m) {
 les_write_flow_audit <- function() {
   m <- les_participant_matrix()
   inc <- les_flow_inconsistencies(m)
+  # The home (online-battery) ID serves the duplicate check above and is not written: beside
+  # the lab ID it would be a key into the timestamped exports of the online battery.
+  shared <- m[setdiff(names(m), "participant_home_ID")]
   for (f in c(paper1_results("_participant_matrix.csv"),
               paper2_results("_participant_matrix.csv"))) {
-    les_assert_readonly_data(f); utils::write.csv(m, f, row.names = FALSE)
+    les_assert_readonly_data(f); utils::write.csv(shared, f, row.names = FALSE)
   }
   for (f in c(paper1_results("_flow_inconsistencies.csv"),
               paper2_results("_flow_inconsistencies.csv"))) {
